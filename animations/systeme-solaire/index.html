@@ -19,7 +19,7 @@
     </nav>
 
     <main id="appli">
-        <div class="scene">
+        <div class="scene" id="scene">
             <canvas id="fond" aria-hidden="true"></canvas>
             <canvas id="dessus" role="img" aria-label="Carte avec le Soleil et les planètes à l'échelle"></canvas>
             <div class="outils">
@@ -29,6 +29,7 @@
             </div>
             <p id="aide" class="aide">Déplacez le Soleil, ou une planète pour tourner le parcours.</p>
             <p id="hors-ligne" class="aide alerte" role="status" hidden>Fond de carte indisponible : pas de connexion, ou lieu hors de France.</p>
+            <canvas id="comparer" role="img" aria-label="Le Soleil et les planètes côte à côte, à la même échelle"></canvas>
             <p id="chrono" class="chrono" hidden></p>
             <a class="credit" href="https://www.ign.fr/" rel="noopener">© IGN</a>
         </div>
@@ -70,7 +71,7 @@
                     <button type="button" class="btn btn-secondaire" data-m="20000">Une métropole</button>
                 </div>
                 <p id="e-note" class="note"></p>
-                <label class="case"><input type="checkbox" id="e-tailles"> Comparer les tailles sur la carte</label>
+                <label class="case"><input type="checkbox" id="e-tailles"> Comparer les tailles</label>
             </section>
 
             <section class="bloc" aria-label="Disposition">

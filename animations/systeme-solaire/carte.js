@@ -11,7 +11,7 @@
     // fond : canvas des tuiles ; dessus : canvas des dessins ; dessiner(ctx, W, H) est appelé après chaque mouvement
     window.creerCarte = function ({ fond, dessus, dessiner, saisir, surEtat }) {
         const cf = fond.getContext('2d'), cd = dessus.getContext('2d'), v = { lat: 43.6, lon: 1.44, z: 13 };
-        let W = 0, H = 0, couche = 'plan', tuiles = new Map(), prevu = false, vol = 0, ok = 0, rate = 0;
+        let W = 0, H = 0, couche = 'plan', bas = 0, tuiles = new Map(), prevu = false, vol = 0, ok = 0, rate = 0;
 
         // Projection de Mercator, en fractions du monde
         const mx = lon => (lon + 180) / 360, my = lat => { const s = Math.sin(lat * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
@@ -62,8 +62,8 @@
         // Cadre une liste de points [lat, lon]
         function cadrer(points, ms) {
             const xs = points.map(p => mx(p[1])), ys = points.map(p => my(p[0])), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), marge = Math.min(70, W * 0.13);
-            const z = Math.log2(Math.min((W - 2 * marge) / (x1 - x0 || 1e-9), (H - 2 * marge) / (y1 - y0 || 1e-9)) / 256);
-            aller(latDe((y0 + y1) / 2), (x0 + x1) / 2 * 360 - 180, Math.min(z, 19), ms);
+            const z = Math.log2(Math.min((W - 2 * marge) / (x1 - x0 || 1e-9), (H - bas - 2 * Math.min(marge, (H - bas) * 0.2)) / (y1 - y0 || 1e-9)) / 256);
+            const zz = borne(z, ZMIN, 19); aller(latDe((y0 + y1) / 2 + bas / 2 / monde(zz)), (x0 + x1) / 2 * 360 - 180, zz, ms);      // bas : hauteur cachée par un encadré
         }
         function zoomer(d, X = W / 2, Y = H / 2) {
             arreter(); const [lat, lon] = lieu(X, Y); v.z = borne(v.z + d, ZMIN, ZMAX);
@@ -93,6 +93,6 @@
         new ResizeObserver(rafraichir).observe(dessus);
         { const r = dessus.getBoundingClientRect(); W = r.width; H = r.height; }
 
-        return { ecran, lieu, aller, cadrer, zoomer, rafraichir, etat: () => ({ ...v, W, H, ok, rate, vol: !!vol }), changerFond: c => { couche = c; ok = rate = 0; rafraichir(); } };
+        return { marge: b => { bas = b; }, ecran, lieu, aller, cadrer, zoomer, rafraichir, etat: () => ({ ...v, W, H, ok, rate, vol: !!vol }), changerFond: c => { couche = c; ok = rate = 0; rafraichir(); } };
     };
 })();

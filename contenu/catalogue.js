@@ -121,7 +121,7 @@ window.CATALOGUE = [
         },
         description: [
             'Choisissez un lieu et une échelle : les planètes se placent sur une vraie carte, à la bonne distance, avec la taille qu\'elles auraient. Si le Soleil a la taille d\'une personne, la Terre n\'est plus qu\'une myrtille, à deux minutes de marche.',
-            'En option, la carte compare les tailles du Soleil et des planètes, et montre la ceinture d\'astéroïdes, celle de Kuiper et le nuage d\'Oort, qui commence à des centaines de kilomètres.',
+            'En option, un encadré compare les tailles du Soleil et des planètes, et la carte montre la ceinture d\'astéroïdes, celle de Kuiper et le nuage d\'Oort, qui commence à des centaines de kilomètres.',
             'Un rayon de lumière traverse ensuite la ville. À cette échelle, il avance moins vite qu\'un piéton.',
             'Le parcours s\'imprime avec les adresses, pour organiser une vraie balade ou poser les planètes dans une cour d\'école.'
         ],

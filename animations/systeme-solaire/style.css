@@ -16,6 +16,10 @@ h2 { font-size: 1.35rem; }
 [data-fond="plan"] .scene { background: #211D44; }
 [data-fond="plan"] #fond { filter: grayscale(0.45) invert(1) hue-rotate(180deg) brightness(0.85); mix-blend-mode: screen; }
 [data-fond="photo"] #fond { filter: brightness(0.72) saturate(0.85); }
+.scene #comparer { display: none; inset: auto 0.8rem 0.8rem; width: calc(100% - 1.6rem); height: 154px; border-radius: 16px; box-shadow: 0 0 0 1px var(--line-fort); cursor: pointer; }
+.scene.tailles #comparer { display: block; }
+.scene.tailles .aide:not(.alerte) { display: none; }
+.scene.tailles .credit { bottom: calc(154px + 1.3rem); }
 .outils { position: absolute; right: 0.8rem; top: 0.8rem; display: flex; gap: 0.4rem; }
 .outils button { min-width: 44px; height: 44px; padding: 0.15em 1em 0; border: 0; border-radius: var(--pill); background: var(--surface-2); color: var(--cream); box-shadow: inset 0 0 0 1px var(--line-fort); font: 700 1rem/1 var(--font-body); cursor: pointer; }
 .outils button:hover { background: #36325F; }
@@ -89,6 +93,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
     .scene { position: sticky; top: 0.5rem; z-index: 2; flex: none; height: 46svh; min-height: 260px; box-shadow: 0 0 0 0.5rem var(--navy); }
     .panneau { overflow: visible; }
     .aide { font-size: 0.88rem; }
+    .scene #comparer { height: 116px; } .scene.tailles .credit { bottom: calc(116px + 1.3rem); }
     .chrono { top: 4rem; font-size: 1.15rem; }
     .aide.alerte { top: 4rem; max-width: calc(100% - 1.6rem); }
 }
@@ -97,7 +102,7 @@ input::placeholder { color: var(--muted); opacity: 1; }
     @page { margin: 14mm; }
     html, body, #appli { background: #fff; color: #191631; height: auto; color-scheme: light; display: block; padding: 0; }
     .barre { padding: 0 0 0.5rem; } .barre h1, h2 { color: #191631; }
-    .retour, #plein-ecran, .panneau, .outils, .aide, .chrono { display: none !important; }
+    .retour, #plein-ecran, .panneau, .outils, .aide, .chrono, #comparer { display: none !important; }
     .scene { height: 120mm; border-radius: 0; box-shadow: none; background: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     .scene canvas { object-fit: contain; object-position: left top; }
     #fond { filter: none !important; mix-blend-mode: normal !important; }

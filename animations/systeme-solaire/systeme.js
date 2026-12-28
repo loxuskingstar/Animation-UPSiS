@@ -24,15 +24,7 @@
 
     // --- Dessin -----------------------------------------------------------------------------
     const RAYONS = { soleil: 15, mercure: 5, venus: 7, terre: 7.5, mars: 6, jupiter: 12, saturne: 10.5, uranus: 9, neptune: 9, pluton: 4.5, voyager: 5 };
-    // Tailles comparées : tous les astres sont grossis du même facteur, choisi pour que Jupiter reste lisible
-    const JUPITER = ASTRES.find(a => a.id === 'jupiter');
-    const reel = a => a.km * 500 * k() / resolution();                       // rayon à l'échelle de la carte, en pixels
-    const grossissement = () => Math.max(1, (carte.etat().W < 600 ? 11 : 17) / reel(JUPITER));
-    const rayonDe = a => etat.tailles && !a.sonde ? reel(a) * grossissement() : Math.max(RAYONS[a.id], reel(a));
-    function aide() {
-        const g = grossissement(), t = etat.tailles ? (g > 1 ? `Soleil et planètes grossis ${nombre(g)} fois.` : 'Soleil et planètes à leur vraie taille.') : etat.mode === 'ligne' ? 'Déplacez le Soleil, ou une planète pour tourner le parcours.' : 'Déplacez le Soleil. Vue de dessus : les planètes tournent toutes dans le même sens.';
-        if ($('aide').textContent !== t) $('aide').textContent = t;
-    }
+    const rayonDe = a => Math.max(RAYONS[a.id], a.km * 500 * k() / resolution());
     let rayon = null;                                        // rayon de lumière en cours : { t0, d (ua), fin (ua) }
     // Régions : des points semés au hasard, toujours les mêmes, entre les deux bords
     const SEMIS = (() => { let g = 11; const h = () => (g = (g * 16807) % 2147483647) / 2147483647; return Array.from({ length: 700 }, () => [h() * 360, h(), 0.6 + h() * 0.9]); })();
@@ -48,13 +40,6 @@
         for (let i = 0; i < n; i++) { const [c, u, r] = SEMIS[i], [X, Y] = E(...P.destination(etat.lat, etat.lon, c, Math.sqrt(d0 * d0 + (bout * bout - d0 * d0) * u))); if (X > -3 && Y > -3 && X < W + 3 && Y < H + 3) { x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fill(); } }
         x.restore();
     }
-    // Barres d'échelle : une pour les distances, une pour la taille des astres grossis
-    function barres(x, W, H) {
-        const beau = m => { const p = 10 ** Math.floor(Math.log10(m)), q = m / p; return (q >= 5 ? 5 : q >= 2 ? 2 : 1) * p; }, mpp = resolution(), l = [['Distances', mpp], ['Tailles', mpp / grossissement()]];
-        const X = W - 13, Y = H - 122; x.fillStyle = 'rgba(25,22,49,0.88)'; x.beginPath(); x.roundRect(X - 176, Y, 176, 74, 14); x.fill();
-        x.font = "600 15px 'Josefin Sans', sans-serif"; x.textBaseline = 'middle';
-        l.forEach(([nom, m], i) => { const v = beau(m * 150), w = v / m, y = Y + 19 + i * 32; x.fillStyle = i ? COUL.soleil : COUL.creme; x.textAlign = 'left'; x.fillText(nom, X - 164, y); x.textAlign = 'right'; x.fillText(longueur(v), X - 12, y); x.fillRect(X - 12 - w, y + 9, w, 3); });
-    }
     function boule(x, a, X, Y, r) {
         if (a.zone) {
             x.fillStyle = COUL.soleil; x.beginPath(); x.arc(X, Y, a.id === 'oort' ? 1.5 : 4, 0, TAU); x.fill(); x.fillStyle = a.coul;
@@ -67,7 +52,6 @@
         if (a.anneau) { x.save(); x.beginPath(); x.rect(X - r * 3, Y, r * 6, r * 3); x.clip(); x.beginPath(); x.ellipse(X, Y, r * 2, r * 0.6, -0.35, 0, TAU); x.lineWidth = r * 0.34; x.strokeStyle = '#D9C27F'; x.stroke(); x.restore(); }
     }
     function dessiner(x, W, H) {
-        aide();
         const E = (lat, lon) => carte.ecran(lat, lon), [sx, sy] = E(etat.lat, etat.lon);
         const chemin = (pts, c, l, tirets) => { x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(...p) : x.moveTo(...p)); x.strokeStyle = c; x.lineWidth = l; x.setLineDash(tirets || []); x.stroke(); x.setLineDash([]); };
         const cercle = ua => Array.from({ length: 121 }, (_, i) => E(...P.destination(etat.lat, etat.lon, i * 3, ua * P.UA * k())));
@@ -83,18 +67,12 @@
         if (etat.mode === 'ligne') chemin([[sx, sy], [dernier.X, dernier.Y]], COUL.soleil, 2.5, [8, 7]);
         if (rayon) { const pts = cercle(rayon.d); chemin(pts, 'rgba(255,222,59,0.35)', 12); chemin(pts, COUL.soleil, 3.5); }
 
-        // Le dernier dessiné est au-dessus. Agrandi, le Soleil passe derrière tout le monde
-        const ordre = [...L].sort((p, q) => (etat.tailles ? !!p.a.ua - !!q.a.ua : 0) || (p.a === choisi()) - (q.a === choisi()) || q.a.ua - p.a.ua);
+        // Le dernier dessiné est au-dessus : l'astre choisi, puis le Soleil
+        const ordre = [...L].sort((p, q) => (p.a === choisi()) - (q.a === choisi()) || q.a.ua - p.a.ua);
         for (const { a, X, Y } of ordre) {
             if (a.zone) continue;
             const r = rayonDe(a);
             const pres = a !== choisi() && a.ua && Math.hypot(X - sx, Y - sy) < 14 && etat.choix !== ASTRES.indexOf(a); if (pres) continue;      // confondu avec le Soleil
-            if (etat.tailles && !a.ua) {                     // Soleil transparent : on voit les planètes proches à travers
-                x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = 'rgba(255,222,59,0.3)'; x.fill(); x.strokeStyle = COUL.soleil; x.lineWidth = a === choisi() ? 3.5 : 2; x.stroke(); continue;
-            }
-            if (etat.tailles && r < 4) {                     // minuscule : un cercle fin aide à le trouver
-                x.beginPath(); x.arc(X, Y, 8, 0, TAU); x.fillStyle = 'rgba(15,13,29,0.75)'; x.fill(); x.strokeStyle = a === choisi() ? COUL.soleil : 'rgba(250,240,201,0.7)'; x.lineWidth = a === choisi() ? 2.5 : 1; x.stroke(); boule(x, a, X, Y, r); continue;
-            }
             if (a === choisi()) { x.beginPath(); x.arc(X, Y, r + 6, 0, TAU); x.fillStyle = 'rgba(15,13,29,0.7)'; x.fill(); x.strokeStyle = COUL.creme; x.lineWidth = 2.5; x.stroke(); }
             else { x.beginPath(); x.arc(X, Y, r + 2.5, 0, TAU); x.fillStyle = 'rgba(15,13,29,0.7)'; x.fill(); }
             boule(x, a, X, Y, r);
@@ -105,12 +83,11 @@
             if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue;
             if (a.zone && (Math.hypot(X - sx, Y - sy) < 60 || a.zone[0] * P.UA * k() > LOIN)) continue;
             x.font = `700 ${a === choisi() ? 18 : 16}px 'Josefin Sans', sans-serif`;
-            const l = x.measureText(a.nom).width, r = (etat.tailles && !a.ua ? 12 : Math.max(8, etat.tailles ? rayonDe(a) : RAYONS[a.id])) * (a.anneau ? 2 : 1) + 9;
+            const l = x.measureText(a.nom).width, r = (RAYONS[a.id] || 8) * (a.anneau ? 2 : 1) + 9;
             const places = (a.zone ? [[X - l / 2, Y], [X - l / 2, Y + 24], [X - l / 2, Y - 24], [X + 10, Y + 12]] : [[X + r, Y], [X - r - l, Y], [X - l / 2, Y - r - 9], [X - l / 2, Y + r + 9]]).map(([u, v]) => [u, v, u - 4, v - 11, u + l + 4, v + 11]);
             const q = places.find(b => b[2] > 0 && b[4] < W && pris.every(c => b[2] > c[4] || b[4] < c[2] || b[3] > c[5] || b[5] < c[3]) && L.every(o => o.a === a || o.a.zone || o.X < b[2] - 6 || o.X > b[4] + 6 || o.Y < b[3] || o.Y > b[5])) || (a === choisi() || !a.ua ? places[2] : null);
             if (!q) continue; pris.push(q.slice(0)); x.textAlign = 'left'; x.lineWidth = 5; x.strokeStyle = COUL.encre; x.strokeText(a.nom, q[0], q[1] + 1); x.fillStyle = a === choisi() ? COUL.soleil : COUL.creme; x.fillText(a.nom, q[0], q[1] + 1);
         }
-        if (etat.tailles) barres(x, W, H);
     }
     const resolution = () => { const v = carte.etat(); return 156543 * Math.cos(v.lat * P.RAD) / 2 ** v.z; };        // mètres par pixel
 
@@ -124,6 +101,34 @@
         return { clic };
     }
     const carte = window.creerCarte({ fond: $('fond'), dessus: $('dessus'), dessiner, saisir, surEtat: e => { $('hors-ligne').hidden = !e.vide; } });
+
+    // --- Encadré des tailles : le Soleil et les planètes côte à côte, à la même échelle --------
+    let cases = [];
+    function comparer() {
+        const c = $('comparer'), on = etat.tailles; $('scene').classList.toggle('tailles', on); carte.marge(on ? c.offsetHeight + 14 : 0); if (!on) return;
+        const q = Math.min(2, window.devicePixelRatio || 1), { width: W, height: H } = c.getBoundingClientRect(), x = c.getContext('2d'), petit = W < 700; if (!W) return;
+        c.width = W * q; c.height = H * q; x.setTransform(q, 0, 0, q, 0, 0);
+        const L = visibles().filter(a => a.ua && !a.zone && !a.sonde), jup = ASTRES.find(a => a.id === 'jupiter').km, mini = petit ? 25 : 66, bord = petit ? 34 : 78;
+        // Largeur de chaque astre pour un Jupiter de d pixels ; on prend le plus grand d qui tient
+        const large = (a, d) => Math.max(mini, a.km / jup * d * (a.anneau ? 2.35 : 1) + (petit ? 6 : 16)), somme = d => L.reduce((t, a) => t + large(a, d), 0);
+        let d = petit ? 56 : Math.min(92, H - 58); while (d > 10 && somme(d) > W - bord - 6) d--;
+        const jeu = (W - bord - 6 - somme(d)) / L.length, cy = petit ? 38 : (H - 44) / 2 + 1, rS = ASTRES[0].km / jup * d / 2;
+        x.save(); x.beginPath(); x.roundRect(0, 0, W, H, 16); x.clip(); x.fillStyle = 'rgba(15,13,29,0.94)'; x.fillRect(0, 0, W, H);
+        const g = x.createRadialGradient(bord - 14 - rS, cy, rS, bord - 14 - rS, cy, rS + 26); g.addColorStop(0, 'rgba(255,222,59,0.45)'); g.addColorStop(1, 'rgba(255,222,59,0)'); x.fillStyle = g; x.fillRect(0, 0, bord + 14, H);
+        x.beginPath(); x.arc(bord - 14 - rS, cy, rS, 0, TAU); x.fillStyle = COUL.soleil; x.fill(); x.restore();
+        const ecrire = (t, X, Y, coul, taille, gras) => { x.font = `${gras ? 700 : 400} ${taille}px 'Josefin Sans', sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = coul; x.fillText(t, X, Y); };
+        if (petit) { x.save(); x.translate(11, H / 2); x.rotate(-Math.PI / 2); ecrire('Soleil', 0, 1, COUL.marine, 13, true); x.restore(); }
+        else { ecrire('Soleil', 31, H - 34, COUL.marine, 15, true); ecrire(longueur(ASTRES[0].km * 1000 * k()), 31, H - 16, COUL.marine, 14); }
+        cases = [{ a: ASTRES[0], x0: 0, x1: bord }]; let X = bord;
+        L.forEach((a, i) => {
+            const l = large(a, d) + jeu, m = X + l / 2, on = a === choisi(), r = a.km / jup * d / 2; boule(x, a, m, cy, r);
+            if (r < 1.5) { x.beginPath(); x.arc(m, cy, 6, 0, TAU); x.strokeStyle = 'rgba(250,240,201,0.55)'; x.lineWidth = 1; x.stroke(); }      // cercle repère : l'astre est presque invisible à cette échelle
+            ecrire(a.nom, petit ? Math.min(m, W - 6 - a.nom.length * 3.8) : m, petit ? H - (i % 2 ? 12 : 28) : H - 34, on ? COUL.soleil : COUL.creme, petit ? 13 : 15, true); if (!petit) ecrire(longueur(a.km * 1000 * k()), m, H - 16, COUL.lavande, 14);
+            cases.push({ a, x0: X, x1: X + l }); X += l;
+        });
+    }
+    $('comparer').addEventListener('click', e => { const X = e.clientX - $('comparer').getBoundingClientRect().left, z = cases.find(c => X >= c.x0 && X < c.x1); if (z) choisir(ASTRES.indexOf(z.a)); });
+    new ResizeObserver(() => comparer()).observe($('comparer'));
 
     // --- Textes du panneau ------------------------------------------------------------------
     const CAPS = ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'];
@@ -152,7 +157,8 @@
         $('l-texte').textContent = `À cette échelle, la lumière avance de ${longueur(c)} par seconde${c < 1.39 ? ', moins vite qu\'une personne qui marche' : c < 7 ? ', comme un cycliste ou un coureur' : ''}. Elle met pourtant ${duree(P.NEPTUNE * P.UA / P.LUMIERE)} pour rejoindre Neptune.`;
         const px = 4.2465 * 63241.077 * P.UA * k();
         $('proxima').textContent = `Et l'étoile la plus proche ? Proxima du Centaure serait à ${longueur(px)}${px > 40.075e6 ? ', plus que le tour de la Terre' : px > 3e6 ? ', bien au-delà de l\'Europe' : ''}.`;
-        liste(); carte.rafraichir(); adresseBientot();
+        const aide = etat.mode === 'ligne' ? 'Déplacez le Soleil, ou une planète pour tourner le parcours.' : 'Déplacez le Soleil. Vue de dessus : les planètes tournent toutes dans le même sens.'; if ($('aide').textContent !== aide) $('aide').textContent = aide;
+        liste(); comparer(); carte.rafraichir(); adresseBientot();
     }
     function liste() {
         const L = visibles();
@@ -237,7 +243,7 @@
     $('f-apres').addEventListener('click', () => choisir(ASTRES.indexOf(visibles()[(visibles().indexOf(choisi()) + 1) % visibles().length])));
     $('liste').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { choisir(ASTRES.findIndex(a => a.id === b.dataset.id)); $('f-nom').focus({ preventScroll: true }); } });
     $('e-neptune').addEventListener('input', e => { etat.neptune = deCurseur(+e.target.value); maj(); toutVoir(0); });
-    $('e-tailles').addEventListener('change', e => { etat.tailles = e.target.checked; carte.rafraichir(); });
+    $('e-tailles').addEventListener('change', e => { etat.tailles = e.target.checked; comparer(); toutVoir(); });
     $('e-choix').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { etat.neptune = +b.dataset.m; etat.choix = 0; maj(); toutVoir(); } });
     $('d-mode').addEventListener('change', e => { stop(); etat.mode = e.target.value; maj(); toutVoir(); });
     $('d-cap').addEventListener('input', e => { etat.cap = +e.target.value; maj(); });
@@ -260,7 +266,7 @@
         Object.assign(etat, { lat: v[0], lon: v[1], neptune: v[2], cap: ((v[3] % 360) + 360) % 360, mode: m === 'reel' ? 'reel' : 'ligne', extra: x === '1', tailles: g === '1', zones: w === '1' }); $('a-zones').checked = etat.zones; $('a-extra').checked = etat.extra; $('e-tailles').checked = etat.tailles;
     }
     async function preparerParcours() {
-        $('i-echelle').textContent = `1 cm représente ${longueur(0.01 / k())}. ${etat.mode === 'ligne' ? `Direction : ${CAPS[Math.round(etat.cap / 45) % 8]}.` : `Positions du ${etat.date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`}${etat.tailles ? ' Sur la carte, tous les astres sont grossis du même facteur.' : ''}`;
+        $('i-echelle').textContent = `1 cm représente ${longueur(0.01 / k())}. ${etat.mode === 'ligne' ? `Direction : ${CAPS[Math.round(etat.cap / 45) % 8]}.` : `Positions du ${etat.date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.`}`;
         const lignes = await Promise.all(visibles().filter(a => !a.sonde && !a.zone).map(async a => { const p = placer(a); let ou = ''; try { ou = await adresse(p); } catch (_) { /* hors connexion */ } return [a.nom, comme(a), a.ua ? `${longueur(p.d)}, ${marche(p.d)} à pied` : '', ou || `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`]; }));
         $('i-lignes').textContent = ''; for (const l of lignes) { const tr = document.createElement('tr'); for (const c of l) { const td = document.createElement('td'); td.textContent = c; tr.append(td); } $('i-lignes').append(tr); }
     }
@@ -268,6 +274,6 @@
 
     document.body.dataset.fond = 'plan'; lireAdresse(); maj(); toutVoir(0);
     window.addEventListener('hashchange', () => { stop(); lireAdresse(); maj(); toutVoir(); });
-    if (document.fonts) document.fonts.ready.then(() => carte.rafraichir());
+    if (document.fonts) document.fonts.ready.then(() => { comparer(); carte.rafraichir(); });
     window.Systeme = { etat, carte, choisir, placer, maj, toutVoir, poser, preparerParcours, lumiere: () => rayon && rayon.d };
 })();

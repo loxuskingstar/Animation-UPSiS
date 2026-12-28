@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Le système solaire dans ta ville - UPS in Space</title>
+    <meta name="description" content="Posez le Soleil chez vous et découvrez où tombent les planètes, à la bonne échelle, sur une vraie carte.">
+    <meta name="theme-color" content="#191631">
+    <link rel="icon" type="image/png" href="../../assets/ups-in-space.png">
+    <link rel="stylesheet" href="../../vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="../../css/theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="barre" aria-label="Navigation">
+        <a class="retour" href="../../index.html"><span class="long">Tout le catalogue</span><span class="court">Catalogue</span></a>
+        <h1>Le système solaire dans ta ville</h1>
+        <button id="plein-ecran" class="btn btn-secondaire" type="button">Plein écran</button>
+    </nav>
+
+    <main id="appli">
+        <div class="scene">
+            <canvas id="fond" aria-hidden="true"></canvas>
+            <canvas id="dessus" role="img" aria-label="Carte avec le Soleil et les planètes à l'échelle"></canvas>
+            <div class="outils">
+                <button type="button" id="plus" aria-label="Agrandir">+</button>
+                <button type="button" id="moins" aria-label="Réduire">−</button>
+                <button type="button" id="tout">Tout voir</button>
+            </div>
+            <p id="aide" class="aide">Déplacez le Soleil, ou une planète pour tourner le parcours.</p>
+            <p id="hors-ligne" class="aide alerte" role="status" hidden>Fond de carte indisponible : pas de connexion, ou lieu hors de France.</p>
+            <p id="chrono" class="chrono" hidden></p>
+            <a class="credit" href="https://www.ign.fr/" rel="noopener">© IGN</a>
+        </div>
+
+        <div class="panneau">
+            <section class="fiche" aria-label="Astre choisi">
+                <canvas id="f-image" aria-hidden="true"></canvas>
+                <div class="fiche-texte">
+                    <h2 id="f-nom" tabindex="-1"></h2>
+                    <p id="f-objet"></p>
+                </div>
+                <dl class="mesures">
+                    <div id="f-l-distance"><dt>Distance du Soleil</dt><dd id="f-distance"></dd></div>
+                    <div id="f-l-marche"><dt>À pied</dt><dd id="f-marche"></dd></div>
+                    <div id="f-l-lumiere"><dt>À la vitesse de la lumière</dt><dd id="f-lumiere"></dd></div>
+                </dl>
+                <p id="f-adresse" class="adresse"></p>
+                <p id="f-fait"></p>
+                <div class="boutons">
+                    <button type="button" id="f-avant" class="btn">Précédent</button>
+                    <button type="button" id="f-apres" class="btn">Suivant</button>
+                </div>
+            </section>
+
+            <form id="recherche" class="champ" role="search">
+                <label for="r-texte">Où poser le Soleil ?</label>
+                <div class="ligne"><input id="r-texte" type="search" placeholder="Adresse ou lieu" autocomplete="off"><button type="submit" class="btn btn-principal">Chercher</button></div>
+                <div id="r-liste" class="resultats"></div>
+                <p id="r-erreur" class="note" role="status" hidden></p>
+                <button type="button" id="r-position" class="btn btn-secondaire">Utiliser ma position</button>
+            </form>
+
+            <section class="bloc" aria-label="Échelle">
+                <div class="reglage"><label for="e-neptune">Distance de Neptune</label><output id="e-valeur"></output><input type="range" id="e-neptune" min="0" max="1000" step="1"></div>
+                <div class="situations" id="e-choix" role="group" aria-label="Tailles toutes prêtes">
+                    <button type="button" class="btn btn-secondaire" data-m="100">Une cour</button>
+                    <button type="button" class="btn btn-secondaire" data-m="1000">Un quartier</button>
+                    <button type="button" class="btn btn-secondaire" data-m="5000">Une ville</button>
+                    <button type="button" class="btn btn-secondaire" data-m="20000">Une métropole</button>
+                </div>
+                <p id="e-note" class="note"></p>
+            </section>
+
+            <section class="bloc" aria-label="Disposition">
+                <label class="champ">Placer les planètes
+                    <select id="d-mode"><option value="ligne">En ligne, pour une balade</option><option value="reel">À leur vraie position</option></select>
+                </label>
+                <div class="reglage" data-d="ligne"><label for="d-cap">Direction</label><output id="d-cap-valeur"></output><input type="range" id="d-cap" min="0" max="360" step="1"></div>
+                <div class="champ" data-d="reel"><label for="d-date">Date</label><input type="date" id="d-date" min="1900-01-01" max="2100-12-31"></div>
+                <div class="ligne" data-d="reel">
+                    <button type="button" id="d-lecture" class="btn btn-principal">Lecture</button>
+                    <select id="d-vitesse" aria-label="Vitesse"><option value="30.44">1 mois par seconde</option><option value="365.25" selected>1 an par seconde</option><option value="3652.5">10 ans par seconde</option></select>
+                </div>
+            </section>
+
+            <section class="bloc" aria-label="Lumière">
+                <h2>Plus lent qu'un piéton ?</h2>
+                <p id="l-texte"></p>
+                <button type="button" id="l-lancer" class="btn btn-principal">Lancer un rayon de lumière</button>
+            </section>
+
+            <section class="bloc" aria-label="Tous les astres">
+                <h2>Tous les astres</h2>
+                <ol id="liste" class="liste"></ol>
+                <p id="proxima" class="note"></p>
+            </section>
+
+            <section class="bloc" aria-label="Affichage et partage">
+                <label class="champ">Fond de carte <select id="a-fond"><option value="plan">Plan</option><option value="photo">Photo aérienne</option></select></label>
+                <label class="case"><input type="checkbox" id="a-extra"> Ajouter Pluton et Voyager 1</label>
+                <div class="boutons">
+                    <button type="button" id="p-imprimer" class="btn btn-secondaire">Imprimer le parcours</button>
+                    <button type="button" id="p-lien" class="btn btn-secondaire">Copier le lien</button>
+                </div>
+                <p id="p-etat" class="note" role="status"></p>
+                <p class="note">Sur la carte, les planètes sont dessinées beaucoup plus grosses qu'à l'échelle. Les adresses cherchées et les positions affichées sont envoyées à l'IGN, qui fournit la carte.</p>
+            </section>
+        </div>
+
+        <section id="parcours" class="parcours"><h2>Le parcours</h2><p id="i-echelle"></p><table><thead><tr><th>Astre</th><th>Taille</th><th>Distance du Soleil</th><th>Où</th></tr></thead><tbody id="i-lignes"></tbody></table></section>
+    </main>
+
+    <script src="planetes.js"></script>
+    <script src="carte.js"></script>
+    <script src="systeme.js"></script>
+</body>
+</html>

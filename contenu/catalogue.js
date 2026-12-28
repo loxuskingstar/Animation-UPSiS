@@ -105,6 +105,35 @@ window.CATALOGUE = [
         motsCles: ['éclipse', 'soleil', 'lune', 'ombre', 'pénombre', 'baily', 'nœud', 'lunettes', 'sécurité', 'lune rouge']
     },
 
+    {
+        id: 'systeme-solaire-ville',
+        type: 'animation',
+        titre: 'Le système solaire dans ta ville',
+        resume: 'Posez le Soleil devant chez vous : dans quelle rue tombe la Terre, et jusqu\'où faut-il marcher pour atteindre Neptune ?',
+        lien: 'animations/systeme-solaire/',
+        image: 'assets/vignettes/systeme-solaire.svg',
+        fond: 'nuit',
+        publics: ['Tout public', 'Scolaires'],
+        infos: {
+            'Support': 'Ordinateur, tablette ou téléphone',
+            'Connexion': 'Internet nécessaire pour la carte',
+            'Lieux': 'Toute la France'
+        },
+        description: [
+            'Choisissez un lieu et une échelle : les planètes se placent sur une vraie carte, à la bonne distance, avec la taille qu\'elles auraient. Si le Soleil a la taille d\'une personne, la Terre n\'est plus qu\'une myrtille, à deux minutes de marche.',
+            'Un rayon de lumière traverse ensuite la ville. À cette échelle, il avance moins vite qu\'un piéton.',
+            'Le parcours s\'imprime avec les adresses, pour organiser une vraie balade ou poser les planètes dans une cour d\'école.'
+        ],
+        etapes: [
+            'Chercher l\'adresse de l\'école ou du stand et y poser le Soleil.',
+            'Faire deviner où tombe la Terre, puis voyager d\'une planète à l\'autre.',
+            'Lancer un rayon de lumière.',
+            'Placer les planètes à leur vraie position du jour, puis lancer la lecture.',
+            'Imprimer le parcours et partir en balade.'
+        ],
+        motsCles: ['système solaire', 'planètes', 'échelle', 'distance', 'carte', 'balade', 'parcours', 'lumière', 'neptune', 'soleil']
+    },
+
     // --- Exemples à copier (brouillons : invisibles pour le public) ---------------------------
     {
         id: 'exemple-animation',

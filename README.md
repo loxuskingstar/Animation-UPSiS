@@ -52,6 +52,20 @@ Les éclipses de 2025 à 2100 sont calculées par [`outils/eclipses.py`](outils/
 Adresses utiles : `?visite` lance la visite guidée ; `?defis` lance les défis ; `#carte`, `#sol`, `#lune`, `#proches`… ouvrent une vue.
 Sources : éphémérides DE440 de la NASA/JPL et contours Natural Earth (domaine public).
 
+### Le système solaire dans ta ville
+
+`animations/systeme-solaire/` :
+
+| Fichier | Rôle |
+|---|---|
+| `planetes.js` | Tailles, distances, anecdotes, objets de comparaison et calculs d'échelle |
+| `carte.js` | Carte déplaçable |
+| `systeme.js` | Affichage, voyage, rayon de lumière, recherche et impression |
+
+La carte, les photos aériennes et les adresses viennent de la [Géoplateforme de l'IGN](https://geoservices.ign.fr/) : gratuit et sans clé, mais limité à la France et à une utilisation connectée.
+Les positions réelles des planètes utilisent les éléments orbitaux approchés du JPL (NASA).
+Le bouton « Copier le lien » donne une adresse qui rouvre la carte avec les mêmes réglages.
+
 ## Préparer sans publier
 
 Avec `statut: 'brouillon'`, une entrée n'apparaît que sur `index.html?brouillons=1`. Deux exemples y sont déjà.

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <path fill="#191631" d="M0 0h800v450H0z"/>
+  <g fill="none" stroke="#2C2952" stroke-linecap="round">
+    <path stroke-width="20" d="M-20 120 250 20M-20 330 330 470M150-20l130 490M330-20l70 490M-20 230l840-90M520-20l-60 490M690-20l-30 490M400 300l420 60M430 60l400-10"/>
+    <path stroke-width="8" d="M60-20l110 490M430 230l400 10M590-20l-30 490M760-20l-20 490M-20 40l200-60M200 400l260-60M330 80l180 20M-20 420l120 50M500 420l320 10M250 270l170-20M560 100l260 0"/>
+  </g>
+  <path fill="none" stroke="#3B3C69" stroke-width="34" d="M-30 390C140 350 180 440 330 400S560 330 640 400 760 450 840 430"/>
+  <g fill="none" stroke="#FAF0C9" stroke-opacity=".5" stroke-width="2"><circle cx="110" cy="300" r="95"/><circle cx="110" cy="300" r="180"/><circle cx="110" cy="300" r="300"/><circle cx="110" cy="300" r="455"/><circle cx="110" cy="300" r="610"/></g>
+  <path stroke="#FFDE3B" stroke-width="4" stroke-dasharray="12 10" d="M110 300 698 137"/>
+  <circle cx="110" cy="300" r="46" fill="#FFDE3B"/>
+  <g stroke="#191631" stroke-width="6"><circle cx="202" cy="275" r="15" fill="#7FA9EA"/><circle cx="283" cy="252" r="13" fill="#EC8464"/><circle cx="399" cy="220" r="33" fill="#EBC59B"/><circle cx="698" cy="137" r="24" fill="#7C93F0"/></g>
+  <g transform="translate(549 178) rotate(-20)"><ellipse rx="52" ry="15" fill="none" stroke="#F1DDA0" stroke-width="8"/><circle r="26" fill="#F1DDA0"/><path fill="none" stroke="#C9B069" stroke-width="8" d="M-52 0A52 15 0 0 0 52 0"/></g>
+</svg>

@@ -34,6 +34,12 @@ Vérifier ensuite : `node outils/verifier.js` (champs oubliés, fichiers introuv
 2. Écrire l'animation dans `index.html`, `style.css` et `script.js`. Les couleurs, boutons et étoiles de la charte viennent de `css/theme.css`.
 3. L'ajouter au catalogue avec `lien: 'animations/phases-de-la-lune/'`.
 
+### Simulateur d'éclipses
+
+`animations/eclipses/` : `calcul.js` (géométrie), `simulateur.js` (affichage), `donnees/` (éclipses, côtes, villes).
+Pour ajouter une éclipse à la carte, voir les instructions en haut de [`outils/eclipses.py`](outils/eclipses.py).
+Sources : éphémérides DE440 de la NASA/JPL et contours Natural Earth (domaine public).
+
 ## Préparer sans publier
 
 Avec `statut: 'brouillon'`, une entrée n'apparaît que sur `index.html?brouillons=1`. Deux exemples y sont déjà.

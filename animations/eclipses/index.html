@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Simulateur d'éclipses - UPS in Space</title>
+    <meta name="description" content="Comprendre les éclipses de Soleil : cônes d'ombre, trajectoires réelles sur la carte, saisons d'éclipses, orbite de la Lune et grains de Baily.">
+    <meta name="theme-color" content="#191631">
+    <link rel="icon" type="image/png" href="../../assets/ups-in-space.png">
+    <link rel="stylesheet" href="../../vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="../../css/theme.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="barre" aria-label="Navigation">
+        <a class="retour" href="../../index.html"><span class="long">Tout le catalogue</span><span class="court">Catalogue</span></a>
+        <h1>Simulateur d'éclipses</h1>
+        <button id="plein-ecran" class="btn btn-secondaire" type="button">Plein écran</button>
+    </nav>
+
+    <main id="simulateur">
+        <div class="onglets" role="group" aria-label="Choisir une vue">
+            <button type="button" data-mode="ombre">Cônes d'ombre</button>
+            <button type="button" data-mode="carte">Carte</button>
+            <button type="button" data-mode="saisons">Saisons</button>
+            <button type="button" data-mode="orbite">Orbite en 3D</button>
+            <button type="button" data-mode="relief">Grains de Baily</button>
+        </div>
+
+        <div class="scene">
+            <canvas id="scene" role="img" aria-label="Simulation"></canvas>
+            <div class="outils">
+                <button type="button" id="zoom-plus" aria-label="Agrandir">+</button>
+                <button type="button" id="zoom-moins" aria-label="Réduire">−</button>
+                <button type="button" id="recentrer">Recentrer</button>
+            </div>
+            <p id="aide" class="aide"></p>
+        </div>
+
+        <div class="panneau">
+            <section id="ciel-bloc" class="ciel" aria-label="Vue depuis la Terre">
+                <canvas id="ciel" role="img" aria-label="Le Soleil et la Lune vus par l'observateur"></canvas>
+                <div>
+                    <h2 id="ciel-lieu">Vu par l'observateur</h2>
+                    <p id="ciel-type" class="ciel-type"></p>
+                    <p id="ciel-cache"></p>
+                </div>
+            </section>
+
+            <section class="constat" id="constat"><h2 id="constat-titre"></h2><p id="constat-texte"></p></section>
+
+            <!-- Cônes d'ombre -->
+            <section class="mode" data-pour="ombre">
+                <label class="champ">S'inspirer d'une éclipse
+                    <select id="o-exemple">
+                        <option value="">Réglage libre</option>
+                        <option value="1999">1999, totale en France</option>
+                        <option value="2023">2023, annulaire en Amérique</option>
+                        <option value="2026">2026, totale en Espagne</option>
+                        <option value="2027">2027, totale au Maghreb</option>
+                        <option value="2081">2081, totale en France</option>
+                    </select>
+                </label>
+                <div class="reglage"><label for="o-dist">Distance Terre-Lune</label><output></output><input type="range" id="o-dist" min="15" max="35" value="22" step="0.01"></div>
+                <div class="reglage"><label for="o-haut">Hauteur de la Lune</label><output></output><input type="range" id="o-haut" min="-10" max="10" value="0" step="0.01"></div>
+                <div class="reglage obs"><label for="o-lat">Position de l'observateur</label><output></output><input type="range" id="o-lat" min="-90" max="90" value="0" step="0.1"></div>
+                <details>
+                    <summary>Tailles et distance du Soleil</summary>
+                    <div class="reglage"><label for="o-rs">Rayon du Soleil</label><output></output><input type="range" id="o-rs" min="2" max="15" value="8" step="0.1"></div>
+                    <div class="reglage"><label for="o-rt">Rayon de la Terre</label><output></output><input type="range" id="o-rt" min="1" max="12" value="8" step="0.1"></div>
+                    <div class="reglage"><label for="o-rl">Rayon de la Lune</label><output></output><input type="range" id="o-rl" min="0.5" max="5" value="1.3" step="0.01"></div>
+                    <div class="reglage"><label for="o-ds">Distance Soleil-Terre</label><output></output><input type="range" id="o-ds" min="50" max="250" value="107" step="0.1"></div>
+                </details>
+                <p class="note">Schéma volontairement hors échelle : en vrai, le Soleil est 400 fois plus large et 400 fois plus loin que la Lune.</p>
+            </section>
+
+            <!-- Carte -->
+            <section class="mode" data-pour="carte">
+                <label class="champ">Éclipse <select id="c-eclipse"></select></label>
+                <label class="champ">Lieu d'observation <select id="c-lieu"></select></label>
+                <div class="reglage"><label for="c-temps">Heure (temps universel)</label><output></output><input type="range" id="c-temps" min="0" max="1000" value="500" step="1"></div>
+                <div class="boutons">
+                    <button type="button" class="btn btn-principal lecture" data-cible="c-temps" data-duree="24">Lecture</button>
+                    <button type="button" class="btn btn-secondaire" id="c-max">Aller au maximum</button>
+                </div>
+                <p class="note">En France, l'heure légale est le temps universel + 1 h en hiver, + 2 h en été. Trajectoires calculées avec les éphémérides DE440 de la NASA/JPL.</p>
+            </section>
+
+            <!-- Saisons -->
+            <section class="mode" data-pour="saisons">
+                <div class="reglage"><label for="s-terre">Terre autour du Soleil</label><output></output><input type="range" id="s-terre" min="0" max="365" value="0" step="0.1"></div>
+                <div class="reglage"><label for="s-lune">Lune depuis la nouvelle Lune</label><output></output><input type="range" id="s-lune" min="0" max="29.53" value="0" step="0.01"></div>
+                <div class="reglage obs"><label for="s-lat">Position de l'observateur</label><output></output><input type="range" id="s-lat" min="-90" max="90" value="0" step="0.5"></div>
+                <div class="boutons"><button type="button" class="btn btn-principal lecture" data-cible="annee" data-duree="45">Lecture</button></div>
+                <dl class="mesures">
+                    <div><dt>Lune au-dessus du plan de l'orbite terrestre</dt><dd id="s-elev"></dd></div>
+                    <div><dt>Écart Soleil-Lune dans le ciel</dt><dd id="s-ecart"></dd></div>
+                </dl>
+            </section>
+
+            <!-- Orbite -->
+            <section class="mode" data-pour="orbite">
+                <div class="reglage"><label for="b-lune">Position de la Lune</label><output></output><input type="range" id="b-lune" min="0" max="360" value="60" step="0.1"></div>
+                <div class="reglage"><label for="b-incl">Inclinaison de l'orbite</label><output></output><input type="range" id="b-incl" min="0" max="25" value="5.1" step="0.1"></div>
+                <div class="boutons"><button type="button" class="btn btn-principal lecture" data-cible="b-lune" data-duree="14" data-boucle>Lecture</button></div>
+                <p class="note">L'inclinaison réelle est d'environ 5,1°. Augmentez-la pour mieux voir les deux plans se croiser.</p>
+            </section>
+
+            <!-- Relief -->
+            <section class="mode" data-pour="relief">
+                <div class="reglage"><label for="r-temps">Passage de la Lune</label><output></output><input type="range" id="r-temps" min="-30" max="30" value="-6" step="0.05"></div>
+                <div class="reglage"><label for="r-relief">Relief lunaire</label><output></output><input type="range" id="r-relief" min="0" max="10" value="6" step="0.1"></div>
+                <div class="boutons"><button type="button" class="btn btn-principal lecture" data-cible="r-temps" data-duree="24">Lecture</button></div>
+                <p class="note">Relief très exagéré : les montagnes de la Lune ne dépassent pas quelques millièmes de son rayon.</p>
+            </section>
+
+            <p class="securite">Une vraie éclipse s'observe toujours avec des lunettes certifiées ISO 12312-2.</p>
+        </div>
+    </main>
+
+    <script src="donnees/eclipses.js"></script>
+    <script src="donnees/terres.js"></script>
+    <script src="donnees/villes.js"></script>
+    <script src="calcul.js"></script>
+    <script src="simulateur.js"></script>
+</body>
+</html>

@@ -68,6 +68,38 @@ window.CATALOGUE = [
         motsCles: ['quizz', 'buzzer', 'astronomie', 'soirée', 'stand']
     },
 
+    {
+        id: 'simulateur-eclipses',
+        type: 'animation',
+        titre: 'Simulateur d\'éclipses',
+        resume: 'Pourquoi une éclipse est-elle totale, annulaire ou partielle ? Cinq vues interactives pour le comprendre, dont une carte des vraies trajectoires.',
+        lien: 'animations/eclipses/',
+        image: 'assets/vignettes/eclipses.svg',
+        fond: 'nuit',
+        vedette: true,
+        publics: ['Tout public', 'Scolaires'],
+        infos: {
+            'Support': 'Ordinateur, tablette ou téléphone',
+            'Utilisation': 'En autonomie, ou projeté par un animateur'
+        },
+        description: [
+            'Déplacez la Lune et regardez son ombre toucher la Terre, tout en voyant ce qu\'observe une personne au sol.',
+            'La carte suit six éclipses de 1999 à 2081. En choisissant une ville ou un point du globe, on obtient la part du Soleil cachée, les horaires et la durée.',
+            'D\'autres vues montrent pourquoi il n\'y a pas d\'éclipse tous les mois, et comment le relief de la Lune crée les grains de Baily.',
+            'Pour observer une vraie éclipse, il faut toujours porter des lunettes certifiées ISO 12312-2.'
+        ],
+        etapes: [
+            'Cônes d\'ombre : éloigner la Lune jusqu\'à transformer une éclipse totale en éclipse annulaire.',
+            'Saisons et orbite en 3D : comprendre pourquoi l\'ombre manque souvent la Terre.',
+            'Carte : retrouver une vraie éclipse et ce qu\'on en voit depuis chez soi.',
+            'Grains de Baily : revivre les secondes autour de la totalité.'
+        ],
+        liens: [
+            { titre: 'Ouvrir directement la carte', url: 'animations/eclipses/#carte' }
+        ],
+        motsCles: ['éclipse', 'soleil', 'lune', 'ombre', 'pénombre', 'baily', 'saros', 'nœud']
+    },
+
     // --- Exemples à copier (brouillons : invisibles pour le public) ---------------------------
     {
         id: 'exemple-animation',

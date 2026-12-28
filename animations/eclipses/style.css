@@ -1,0 +1,78 @@
+/* Mise en page du simulateur. Couleurs, boutons et barre viennent de css/theme.css */
+:root { --corail: #F2A39A; --lavande: #A6A9D1; }
+body { display: flex; flex-direction: column; height: 100dvh; }
+h2 { font-size: 1.35rem; }
+.barre { padding: 0.7rem clamp(0.9rem, 2vw, 1.6rem); }
+.barre h1 { font-size: 1.7rem; }
+.barre .btn { min-height: 44px; padding-block: 0.75em 0.55em; }
+.court { display: none; }
+
+#simulateur {
+    flex: 1; min-height: 0; display: grid; gap: 0.9rem; padding: 0 clamp(0.9rem, 2vw, 1.6rem) 1rem;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 370px; background: var(--navy);
+}
+#simulateur:fullscreen { padding-top: 1rem; }
+
+.onglets { grid-column: 1 / -1; justify-self: start; max-width: 100%; display: flex; gap: 0.2rem; padding: 0.25rem; overflow-x: auto; scrollbar-width: none; border-radius: var(--pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.onglets button { flex: none; min-height: 44px; padding: 0.35em 1.15em 0.2em; border: 0; border-radius: var(--pill); background: none; color: var(--muted); font: 700 1rem/1 var(--font-body); cursor: pointer; }
+.onglets button:hover { color: var(--cream); }
+.onglets button:focus-visible { outline-offset: -3px; }
+.onglets button[aria-pressed="true"] { background: var(--cream); color: var(--navy); }
+
+.scene { position: relative; min-height: 0; overflow: hidden; border-radius: var(--radius-lg); background: var(--ink); }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#scene.saisi { cursor: grabbing; }
+.outils { position: absolute; right: 0.8rem; top: 0.8rem; display: flex; gap: 0.4rem; }
+.outils button { min-width: 44px; height: 44px; padding: 0.15em 1em 0; border: 0; border-radius: var(--pill); background: var(--surface-2); color: var(--cream); box-shadow: inset 0 0 0 1px var(--line-fort); font: 700 1rem/1 var(--font-body); cursor: pointer; }
+.outils button:hover { background: #36325F; }
+.aide { position: absolute; left: 0.8rem; bottom: 0.8rem; max-width: calc(100% - 1.6rem); padding: 0.5em 0.9em 0.35em; border-radius: var(--radius); background: rgba(25, 22, 49, 0.85); color: var(--texte); font-size: 0.95rem; line-height: 1.25; pointer-events: none; }
+.aide:empty { display: none; }
+
+.panneau { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 1.1rem; padding: 1rem; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); scrollbar-color: var(--slate) transparent; scrollbar-width: thin; }
+.panneau > * { flex: none; }
+.ciel canvas { width: 100%; height: 200px; border-radius: var(--radius); display: block; margin-bottom: 0.8rem; }
+.ciel h2 { font-family: var(--font-body); font-size: 1rem; color: var(--muted); }
+.ciel-type { font-family: var(--font-title); font-size: 1.6rem; line-height: 1.15; color: var(--sun); }
+#ciel-cache { color: var(--texte); font-variant-numeric: tabular-nums; }
+
+.constat { padding-top: 1rem; border-top: 1px solid var(--line); }
+.ciel[hidden] + .constat { padding-top: 0; border-top: 0; }
+.constat p { margin-top: 0.3rem; color: var(--texte); line-height: 1.4; }
+.mode { display: none; gap: 1.1rem; }
+.mode.actif { display: grid; }
+.champ { display: grid; gap: 0.35rem; font-weight: 600; }
+select { width: 100%; height: 46px; padding: 0.2em 0.9em 0; border: 1.5px solid var(--line-fort); border-radius: var(--radius); background: var(--ink); color: var(--white); font: 600 1rem var(--font-body); cursor: pointer; }
+.reglage { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; align-items: baseline; font-weight: 600; }
+.reglage output { color: var(--cream); font-variant-numeric: tabular-nums; }
+.reglage input { grid-column: 1 / -1; }
+input[type=range] { width: 100%; height: 32px; margin: 0; accent-color: var(--cream); cursor: pointer; }
+.obs input { accent-color: var(--corail); }
+.obs output { color: var(--corail); }
+.boutons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.boutons .btn { padding-inline: 1.3em; }
+details { display: block; }
+details .reglage { margin-top: 0.9rem; }
+summary { min-height: 32px; cursor: pointer; font-weight: 600; color: var(--cream); }
+.note, .securite { color: var(--muted); font-size: 0.95rem; line-height: 1.35; }
+.securite { padding-top: 1rem; border-top: 1px solid var(--line); }
+.mesures { display: grid; gap: 0.6rem; margin: 0; }
+.mesures div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; line-height: 1.3; }
+.mesures dt { color: var(--texte); }
+.mesures dd { margin: 0; font-weight: 700; color: var(--cream); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Téléphone et tablette en portrait : la scène reste visible pendant qu'on règle */
+@media (max-width: 860px) {
+    body { height: auto; }
+    .barre { gap: 0.6rem; }
+    .barre h1 { font-size: 1.3rem; text-align: center; }
+    .barre .btn { font-size: 0.9rem; padding-inline: 1em; }
+    .long { display: none; } .court { display: inline; }
+    #simulateur { display: flex; flex-direction: column; }
+    #simulateur:fullscreen { overflow-y: auto; }
+    .onglets { align-self: stretch; flex: none; }
+    .scene { position: sticky; top: 0.5rem; z-index: 2; flex: none; height: 44svh; min-height: 250px; box-shadow: 0 0 0 0.5rem var(--navy); }
+    .panneau { overflow: visible; }
+    .ciel { display: grid; grid-template-columns: 120px 1fr; gap: 1rem; align-items: center; }
+    .ciel canvas { height: 120px; margin: 0; }
+}
+@media (max-width: 430px) { .barre .btn { display: none; } .barre h1 { text-align: right; } }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <radialGradient id="c"><stop offset=".38" stop-color="#FAF0C9" stop-opacity=".95"/><stop offset=".55" stop-color="#FAF0C9" stop-opacity=".32"/><stop offset="1" stop-color="#FAF0C9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="d"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#FFDE3B" stop-opacity=".75"/><stop offset="1" stop-color="#FFDE3B" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="#0F0D1D" d="M0 0h800v450H0z"/>
+  <g fill="#FAF0C9" opacity=".7"><circle cx="90" cy="80" r="2"/><circle cx="180" cy="330" r="2.5"/><circle cx="660" cy="90" r="2.5"/><circle cx="720" cy="300" r="2"/><circle cx="60" cy="230" r="1.6"/><circle cx="600" cy="390" r="2"/><circle cx="250" cy="50" r="1.6"/></g>
+  <circle cx="400" cy="225" r="285" fill="url(#c)"/>
+  <circle cx="400" cy="225" r="116" fill="#FFFDF2"/>
+  <circle cx="396" cy="228" r="118" fill="#191631"/>
+  <circle cx="484" cy="145" r="74" fill="url(#d)"/>
+  <path fill="#fff" d="M484 85c4.500 36 24 55.500 60 60-36 4.500-55.500 24-60 60-4.500-36-24-55.500-60-60 36-4.500 55.500-24 60-60z"/>
+</svg>

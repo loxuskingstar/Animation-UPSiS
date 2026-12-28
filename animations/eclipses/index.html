@@ -15,16 +15,22 @@
     <nav class="barre" aria-label="Navigation">
         <a class="retour" href="../../index.html"><span class="long">Tout le catalogue</span><span class="court">Catalogue</span></a>
         <h1>Simulateur d'éclipses</h1>
-        <button id="plein-ecran" class="btn btn-secondaire" type="button">Plein écran</button>
+        <div class="barre-boutons"><button id="visite" class="btn btn-principal" type="button">Visite guidée</button>
+        <button id="defis" class="btn btn-secondaire" type="button" aria-pressed="false">Défis</button>
+        <button id="plein-ecran" class="btn btn-secondaire" type="button">Plein écran</button></div>
     </nav>
 
     <main id="simulateur">
         <div class="onglets" role="group" aria-label="Choisir une vue">
             <button type="button" data-mode="ombre">Cônes d'ombre</button>
-            <button type="button" data-mode="carte">Carte</button>
             <button type="button" data-mode="saisons">Saisons</button>
             <button type="button" data-mode="orbite">Orbite en 3D</button>
+            <button type="button" data-mode="echelle">Échelle réelle</button>
+            <button type="button" data-mode="proches">Près de chez moi</button>
+            <button type="button" data-mode="carte">Carte</button>
+            <button type="button" data-mode="sol">Au sol</button>
             <button type="button" data-mode="relief">Grains de Baily</button>
+            <button type="button" data-mode="lune">Éclipse de Lune</button>
         </div>
 
         <div class="scene">
@@ -34,10 +40,39 @@
                 <button type="button" id="zoom-moins" aria-label="Réduire">−</button>
                 <button type="button" id="recentrer">Recentrer</button>
             </div>
+            <div id="liste" class="liste" hidden></div>
             <p id="aide" class="aide"></p>
+            <p id="defi-bravo" class="defi-bravo" aria-hidden="true" hidden>Réussi !</p>
         </div>
 
         <div class="panneau">
+            <section id="guide" class="guide" aria-label="Visite guidée" hidden>
+                <p id="guide-etape" class="guide-etape"></p>
+                <h2 id="guide-titre" tabindex="-1"></h2>
+                <p id="guide-texte"></p>
+                <div class="boutons">
+                    <button type="button" id="guide-avant" class="btn">Précédent</button>
+                    <button type="button" id="guide-apres" class="btn">Suivant</button>
+                    <button type="button" id="guide-fin" class="btn">Quitter</button>
+                </div>
+            </section>
+
+            <section id="defi" class="guide defi" aria-label="Défi" hidden>
+                <p id="defi-etape" class="guide-etape"></p>
+                <div role="status">
+                    <h2 id="defi-titre" tabindex="-1"></h2>
+                    <p id="defi-texte"></p>
+                    <p id="defi-indice" class="defi-indice" hidden></p>
+                </div>
+                <div class="boutons">
+                    <button type="button" id="defi-aide" class="btn">Un indice</button>
+                    <button type="button" id="defi-refaire" class="btn">Essayer</button>
+                    <button type="button" id="defi-suivant" class="btn">Passer</button>
+                    <button type="button" id="defi-fin" class="btn">Quitter</button>
+                </div>
+                <ol id="defi-points" class="defi-points" aria-label="Tous les défis"></ol>
+            </section>
+
             <section id="ciel-bloc" class="ciel" aria-label="Vue depuis la Terre">
                 <canvas id="ciel" role="img" aria-label="Le Soleil et la Lune vus par l'observateur"></canvas>
                 <div>
@@ -74,16 +109,22 @@
                 <p class="note">Schéma volontairement hors échelle : en vrai, le Soleil est 400 fois plus large et 400 fois plus loin que la Lune.</p>
             </section>
 
-            <!-- Carte -->
-            <section class="mode" data-pour="carte">
+            <!-- Carte et ambiance au sol : même éclipse, même lieu, même heure -->
+            <section class="mode" data-pour="carte sol">
                 <label class="champ">Éclipse <select id="c-eclipse"></select></label>
-                <label class="champ">Lieu d'observation <select id="c-lieu"></select></label>
-                <div class="reglage"><label for="c-temps">Heure (temps universel)</label><output></output><input type="range" id="c-temps" min="0" max="1000" value="500" step="1"></div>
+                <label class="champ">Lieu d'observation <select id="c-lieu" class="choix-lieu"></select></label>
+                <div class="reglage"><label for="c-temps">Heure</label><output></output><input type="range" id="c-temps" min="0" max="1000" value="500" step="1"></div>
                 <div class="boutons">
                     <button type="button" class="btn btn-principal lecture" data-cible="c-temps" data-duree="24">Lecture</button>
                     <button type="button" class="btn btn-secondaire" id="c-max">Aller au maximum</button>
+                    <button type="button" class="btn btn-secondaire" id="c-sommet">Là où elle est la plus forte</button>
                 </div>
-                <p class="note">En France, l'heure légale est le temps universel + 1 h en hiver, + 2 h en été. Trajectoires calculées avec les éphémérides DE440 de la NASA/JPL.</p>
+                <dl class="mesures pour-sol">
+                    <div><dt>Lumière du Soleil restante</dt><dd id="g-lumiere"></dd></div>
+                    <div><dt>Température (ordre de grandeur)</dt><dd id="g-temp"></dd></div>
+                    <div><dt>Lunettes d'éclipse</dt><dd id="g-lunettes"></dd></div>
+                </dl>
+                <p class="note">Heure locale pour les villes, temps universel (TU) pour un point libre. Calculs : éphémérides DE440 de la NASA/JPL.</p>
             </section>
 
             <!-- Saisons -->
@@ -114,7 +155,55 @@
                 <p class="note">Relief très exagéré : les montagnes de la Lune ne dépassent pas quelques millièmes de son rayon.</p>
             </section>
 
-            <p class="securite">Une vraie éclipse s'observe toujours avec des lunettes certifiées ISO 12312-2.</p>
+            <!-- Près de chez moi -->
+            <section class="mode" data-pour="proches">
+                <label class="champ">Votre ville <select class="choix-lieu"></select></label>
+                <div class="boutons"><button type="button" class="btn btn-secondaire" id="p-position">Utiliser ma position</button></div>
+                <p id="p-erreur" class="note" role="status" hidden></p>
+                <label class="champ">Afficher
+                    <select id="p-filtre">
+                        <option value="">Éclipses de Soleil et de Lune</option>
+                        <option value="soleil">Éclipses de Soleil</option>
+                        <option value="lune">Éclipses de Lune</option>
+                        <option value="fortes">Les plus spectaculaires</option>
+                    </select>
+                </label>
+                <p class="note">Votre position reste dans votre navigateur. Les heures tiennent compte des règles actuelles de changement d'heure, qui peuvent évoluer d'ici là.</p>
+            </section>
+
+            <!-- Échelle -->
+            <section class="mode" data-pour="echelle">
+                <div class="reglage"><label for="e-zoom">Vue</label><output></output><input type="range" id="e-zoom" min="0" max="100" value="33" step="0.1"></div>
+                <div class="boutons"><button type="button" class="btn btn-principal lecture" data-cible="e-zoom" data-duree="16">Lecture</button></div>
+                <label class="champ">Si la Terre était
+                    <select id="e-objet">
+                        <option value="0.001">un grain de sable de 1 mm</option>
+                        <option value="0.01" selected>une bille de 1 cm</option>
+                        <option value="0.08">une orange de 8 cm</option>
+                        <option value="0.24">un ballon de basket de 24 cm</option>
+                    </select>
+                </label>
+                <dl class="mesures">
+                    <div><dt>Taille de la Lune</dt><dd id="e-lune"></dd></div>
+                    <div><dt>Distance de la Lune</dt><dd id="e-dlune"></dd></div>
+                    <div><dt>Taille du Soleil</dt><dd id="e-soleil"></dd></div>
+                    <div><dt>Distance du Soleil</dt><dd id="e-dsoleil"></dd></div>
+                </dl>
+            </section>
+
+            <!-- Éclipse de Lune -->
+            <section class="mode" data-pour="lune">
+                <label class="champ">Éclipse <select id="l-eclipse"></select></label>
+                <label class="champ">Lieu d'observation <select class="choix-lieu"></select></label>
+                <div class="reglage"><label for="l-temps">Heure</label><output></output><input type="range" id="l-temps" min="0" max="1000" value="500" step="1"></div>
+                <div class="boutons">
+                    <button type="button" class="btn btn-principal lecture" data-cible="l-temps" data-duree="24">Lecture</button>
+                    <button type="button" class="btn btn-secondaire" id="l-max">Aller au maximum</button>
+                </div>
+                <p class="note">Une éclipse de Lune s'observe à l'œil nu, sans aucun danger. La teinte réelle varie selon les poussières présentes dans l'atmosphère.</p>
+            </section>
+
+            <p class="securite">Une éclipse de Soleil s'observe avec des lunettes certifiées. <a href="observer.html">Voir les bons gestes</a></p>
         </div>
     </main>
 
@@ -123,5 +212,11 @@
     <script src="donnees/villes.js"></script>
     <script src="calcul.js"></script>
     <script src="simulateur.js"></script>
+    <script src="sol.js"></script>
+    <script src="lune.js"></script>
+    <script src="proches.js"></script>
+    <script src="echelle.js"></script>
+    <script src="visite.js"></script>
+    <script src="defis.js"></script>
 </body>
 </html>

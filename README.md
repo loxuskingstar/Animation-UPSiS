@@ -36,8 +36,20 @@ Vérifier ensuite : `node outils/verifier.js` (champs oubliés, fichiers introuv
 
 ### Simulateur d'éclipses
 
-`animations/eclipses/` : `calcul.js` (géométrie), `simulateur.js` (affichage), `donnees/` (éclipses, côtes, villes).
-Pour ajouter une éclipse à la carte, voir les instructions en haut de [`outils/eclipses.py`](outils/eclipses.py).
+`animations/eclipses/` :
+
+| Fichier | Rôle |
+|---|---|
+| `calcul.js` | Géométrie des éclipses, sans affichage |
+| `simulateur.js` | Cœur de l'animation et vues Cônes d'ombre, Carte, Saisons, Orbite, Grains de Baily |
+| `sol.js`, `lune.js`, `proches.js`, `echelle.js` | Une vue par fichier, ajoutée avec `Sim.ajouter()` |
+| `visite.js` | Textes et étapes de la visite guidée |
+| `defis.js` | Mode défi : énoncés, indices, objectifs et solutions |
+| `observer.html` | Les bons gestes pour observer, imprimable |
+| `donnees/` | Éclipses, côtes et villes (ajouter une ville : `villes.js`) |
+
+Les éclipses de 2025 à 2100 sont calculées par [`outils/eclipses.py`](outils/eclipses.py).
+Adresses utiles : `?visite` lance la visite guidée ; `?defis` lance les défis ; `#carte`, `#sol`, `#lune`, `#proches`… ouvrent une vue.
 Sources : éphémérides DE440 de la NASA/JPL et contours Natural Earth (domaine public).
 
 ## Préparer sans publier

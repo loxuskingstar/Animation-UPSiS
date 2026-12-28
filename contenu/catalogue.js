@@ -72,7 +72,7 @@ window.CATALOGUE = [
         id: 'simulateur-eclipses',
         type: 'animation',
         titre: 'Simulateur d\'éclipses',
-        resume: 'Pourquoi une éclipse est-elle totale, annulaire ou partielle ? Cinq vues interactives pour le comprendre, dont une carte des vraies trajectoires.',
+        resume: 'Pourquoi une éclipse est-elle totale, annulaire ou partielle ? Manipulez les astres, suivez les vraies trajectoires et trouvez la prochaine éclipse visible de chez vous.',
         lien: 'animations/eclipses/',
         image: 'assets/vignettes/eclipses.svg',
         fond: 'nuit',
@@ -84,20 +84,24 @@ window.CATALOGUE = [
         },
         description: [
             'Déplacez la Lune et regardez son ombre toucher la Terre, tout en voyant ce qu\'observe une personne au sol.',
-            'La carte suit six éclipses de 1999 à 2081. En choisissant une ville ou un point du globe, on obtient la part du Soleil cachée, les horaires et la durée.',
-            'D\'autres vues montrent pourquoi il n\'y a pas d\'éclipse tous les mois, et comment le relief de la Lune crée les grains de Baily.',
+            'Choisissez votre ville pour obtenir toutes les éclipses de Soleil et de Lune visibles jusqu\'en 2100, avec les horaires et la part du Soleil cachée. La carte montre leur trajectoire, et la vue au sol fait vivre l\'assombrissement du paysage.',
+            'D\'autres vues expliquent pourquoi il n\'y a pas d\'éclipse tous les mois, pourquoi la Lune devient rouge, et à quelles distances se trouvent vraiment les astres.',
             'Pour observer une vraie éclipse, il faut toujours porter des lunettes certifiées ISO 12312-2.'
         ],
         etapes: [
+            'Lancer la visite guidée : dix étapes commentées pour découvrir toutes les vues.',
+            'Relever les défis : dix énigmes à résoudre en manipulant le simulateur, avec indices et solutions.',
             'Cônes d\'ombre : éloigner la Lune jusqu\'à transformer une éclipse totale en éclipse annulaire.',
-            'Saisons et orbite en 3D : comprendre pourquoi l\'ombre manque souvent la Terre.',
-            'Carte : retrouver une vraie éclipse et ce qu\'on en voit depuis chez soi.',
-            'Grains de Baily : revivre les secondes autour de la totalité.'
+            'Au sol : vivre l\'éclipse de 2027 depuis Louxor.',
+            'Près de chez moi : trouver sa prochaine éclipse.'
         ],
         liens: [
-            { titre: 'Ouvrir directement la carte', url: 'animations/eclipses/#carte' }
+            { titre: 'Les bons gestes pour observer une éclipse', url: 'animations/eclipses/observer.html' },
+            { titre: 'Commencer par la visite guidée', url: 'animations/eclipses/?visite' },
+            { titre: 'Relever les défis', url: 'animations/eclipses/?defis' },
+            { titre: 'Trouver ma prochaine éclipse', url: 'animations/eclipses/#proches' }
         ],
-        motsCles: ['éclipse', 'soleil', 'lune', 'ombre', 'pénombre', 'baily', 'saros', 'nœud']
+        motsCles: ['éclipse', 'soleil', 'lune', 'ombre', 'pénombre', 'baily', 'nœud', 'lunettes', 'sécurité', 'lune rouge']
     },
 
     // --- Exemples à copier (brouillons : invisibles pour le public) ---------------------------

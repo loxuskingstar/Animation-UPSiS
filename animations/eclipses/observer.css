@@ -1,0 +1,60 @@
+/* observer.css : page « Observer une éclipse sans danger » */
+.page { width: min(100% - 2 * clamp(1.1rem, 4vw, 3rem), 980px); margin-inline: auto; }
+main { display: grid; gap: clamp(2.2rem, 5vw, 3.4rem); padding: 1rem 0 4rem; }
+main > * { min-width: 0; }
+h1 { font-size: clamp(2.3rem, 5.4vw, 3.8rem); }
+h2 { font-size: 1.8rem; margin-bottom: 0.8rem; }
+section > p, .chapeau { max-width: 64ch; }
+p, li, figcaption { color: var(--texte); line-height: 1.5; }
+strong { color: var(--white); }
+.chapeau { margin-top: 1rem; font-size: 1.25rem; }
+.regle { padding: 1.6rem 1.8rem; border-radius: var(--radius-lg); background: var(--sun); }
+.regle h2, .regle p { color: var(--navy); }
+.regle p { font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+.alerte { padding: 1.6rem 1.8rem; border-radius: var(--radius-lg); background: var(--surface); box-shadow: inset 0 0 0 2px #F2A39A; }
+.alerte p + p { margin-top: 0.7rem; }
+
+.phases { display: grid; gap: 1.2rem; margin-bottom: 1.3rem; }
+.phases h3 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+.phases ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.phases li { padding: 0.7rem 0.3rem 0.6rem; border-radius: var(--radius); background: var(--surface); text-align: center; font-weight: 700; line-height: 1.2; color: var(--cream); }
+.phases li.sans { background: var(--cream); color: var(--navy); }
+.phases svg { width: min(100%, 92px); margin: 0 auto 0.4rem; }
+
+.liste-oui, .liste-non, .sources ul { display: grid; gap: 0.7rem; margin: 0; padding: 0; list-style: none; max-width: 64ch; }
+.liste-oui li, .liste-non li { position: relative; padding-left: 2rem; }
+.liste-oui li::before, .liste-non li::before { content: ''; position: absolute; left: 0; top: 0.15em; width: 1.2em; height: 1.2em; background: var(--sun); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.liste-oui { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5 5L20 6'/%3E%3C/svg%3E"); }
+.liste-non { --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E"); }
+.liste-non li::before { background: #F2A39A; }
+.etapes { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: e; max-width: 64ch; }
+.etapes li { counter-increment: e; display: grid; grid-template-columns: 2.4rem 1fr; gap: 1rem; align-items: center; }
+.etapes li::before { content: counter(e); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; padding-top: 0.1em; border-radius: 50%; background: var(--sun); color: var(--navy); font: 400 1.25rem/1 var(--font-title); }
+.deux { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 2.4rem 3rem; }
+.projections { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1rem; margin-top: 1.2rem; }
+figure { margin: 0; padding: 1rem 1.2rem 1.2rem; border-radius: var(--radius-lg); background: var(--surface); }
+figure svg { width: 100%; max-width: 240px; margin: 0 auto 0.6rem; }
+figcaption strong { display: block; font: 400 1.35rem/1.3 var(--font-title); color: var(--cream); }
+.sources { font-size: 0.98rem; }
+.sources ul { margin-bottom: 0.9rem; }
+@media (max-width: 560px) { .phases ol { gap: 0.25rem; } .phases li { font-size: 0.82rem; padding-inline: 0.1rem; } .phases svg { width: 86%; } }
+
+@media print {
+    @page { margin: 14mm; }
+    :root { --navy: #fff; --surface: #fff; --cream: #191631; --sun: #191631; --texte: #222; --white: #000; --muted: #444; }
+    html { color-scheme: light; }
+    body { font-size: 10.5pt; }
+    .barre, .projections svg { display: none !important; }
+    main { gap: 1.1rem; padding: 0; }
+    .chapeau, .regle p { font-size: 11.5pt; margin-top: 0.4rem; }
+    .phases { gap: 0.5rem; margin-bottom: 0.6rem; } .phases h3 { font-size: 12pt; margin-bottom: 0.2rem; } .phases svg { width: 44px; }
+    .deux { grid-template-columns: 1fr 1fr; gap: 1.5rem; } .projections { grid-template-columns: repeat(3, 1fr); }
+    .liste-oui, .liste-non, .etapes { gap: 0.35rem; }
+    h1 { font-size: 26pt; } h2 { font-size: 15pt; margin-bottom: 0.3rem; }
+    section { break-inside: avoid; }
+    .regle, .alerte, figure, .phases li { background: none; border: 1.5px solid #191631; box-shadow: none; padding-block: 0.4rem; }
+    .regle h2, .regle p, .phases li.sans { color: #191631; }
+    .liste-non li::before { background: #B3261E; }
+    .etapes li::before { background: none; border: 1.5px solid #191631; color: #191631; }
+    .liste-oui li::before, .liste-non li::before, .phases svg { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

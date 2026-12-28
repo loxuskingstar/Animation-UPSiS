@@ -50,7 +50,7 @@
     function centre(e, t) {
         const o = ombre(e, t), w = 1 / Math.sqrt(1 - EXC2 * o.cd * o.cd), y1 = w * o.y, B2 = 1 - o.x * o.x - y1 * y1;
         if (B2 < 0) return null;
-        const B = Math.sqrt(B2), b1 = w * o.sd, b2 = (1 - EXC2) * w * o.cd;
+        const B = Math.sqrt(B2), b1 = w * o.sd, b2 = Math.sqrt(1 - EXC2) * w * o.cd;
         const s = B * b1 + y1 * b2, lat = Math.atan(Math.tan(Math.asin(s)) / Math.sqrt(1 - EXC2));
         const H = Math.atan2(o.x, B * b2 - y1 * b1);
         return [normaliser((H - o.mu) / RAD), lat / RAD];
@@ -97,6 +97,8 @@
     function trajet(e) {
         const terre = plage(t => { const o = ombre(e, t); return Math.hypot(o.x, o.y) < 1 + o.l1; });
         const axe = plage(t => centre(e, t) !== null);
+        // Éclipse partielle partout : pas de ligne centrale
+        if (!axe) return { debut: terre[0], fin: terre[1], ligne: [], nord: [], sud: [] };
         const ligne = [], nord = [], sud = [], n = 160;
         for (let i = 0; i <= n; i++) {
             // Points resserrés aux extrémités, où l'ombre va très vite
@@ -118,16 +120,52 @@
                 cote.push([c[0] + sens * nx * a / k, c[1] + sens * ny * a]);
             }
         });
-        const m = ligne[ligne.length >> 1], w = vue(ombre(e, m[2]), latitude(m[1]), m[0]);
-        return { debut: terre[0], fin: terre[1], ligne, nord, sud, annulaire: w.lune < 1 };
+        return { debut: terre[0], fin: terre[1], ligne, nord, sud };
     }
 
-    const heure = (e, t) => {
-        const s = Math.round((e.h0 + t) * 3600), q = ((s + 30) % 86400 + 86400) % 86400;
-        const p = x => String(x).padStart(2, '0');
-        return `${Math.floor(q / 3600)} h ${p(Math.floor(q / 60) % 60)}`;
-    };
+    // Lieu où l'éclipse est la plus forte : [lon, lat, t]
+    function pointMax(e) {
+        let t = 0, g = Infinity;
+        for (let q = -3; q <= 3; q += 1 / 120) { const o = ombre(e, q), d = Math.hypot(o.x, o.y); if (d < g) { g = d; t = q; } }
+        const ecart = q => { const o = ombre(e, q); return Math.hypot(o.x, o.y); };
+        for (let a = t - 0.02, b = t + 0.02, i = 0; i < 30; i++) { const p = a + (b - a) / 3, q = b - (b - a) / 3; if (ecart(p) < ecart(q)) b = q; else a = p; t = (a + b) / 2; }
+        g = ecart(t);
+        const c = centre(e, t);
+        if (c) return [...c, t];
+        // L'axe passe à côté de la Terre : point du bord le plus proche
+        const o = ombre(e, t), x = o.x / g * 0.9999, y = o.y / g * 0.9999, z = Math.sqrt(1 - x * x - y * y);
+        const lat = Math.asin(y * o.cd + z * o.sd), H = Math.atan2(x, z * o.cd - y * o.sd);
+        return [normaliser((H - o.mu) / RAD), lat / RAD, t];
+    }
 
-    const Calcul = { RAD, ombre, latitude, vue, obscuration, genre, centre, trajet, lieu, heure, normaliser };
+    // --- Éclipses de Lune (angles en degrés, dx vers l'est, dy vers le nord) ---
+    function etatLune(e, t) {
+        const dx = poly(e.dx, t), dy = poly(e.dy, t);
+        return { dx, dy, sep: Math.hypot(dx, dy), ro: e.ro, rp: e.rp, rl: e.rl };
+    }
+    function hauteurLune(e, t, lat, lon) {
+        const d = poly(e.dec, t) * RAD, H = (poly(e.H, t) + lon) * RAD, f = lat * RAD;
+        const h = Math.asin(Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H));
+        return h / RAD - 0.95 * Math.cos(h);      // parallaxe : la Lune est vue un peu plus bas
+    }
+    function contactsLune(e) {
+        const sous = r => plage(t => etatLune(e, t).sep < r);
+        let max = 0, m = Infinity;
+        for (let t = -2; t <= 2; t += 1 / 240) { const s = etatLune(e, t).sep; if (s < m) { m = s; max = t; } }
+        return { penombre: sous(e.rp + e.rl), partielle: sous(e.ro + e.rl), totale: e.genre === 'totale' ? sous(e.ro - e.rl) : null, max, grandeur: (e.ro + e.rl - m) / (2 * e.rl) };
+    }
+
+    // --- Dates et heures ---
+    const instantMs = (e, t) => Date.UTC(e.date[0], e.date[1] - 1, e.date[2]) + (e.h0 + t) * 3600e3;
+    const formats = {};
+    const format = (cle, tz, o) => formats[cle + tz] || (formats[cle + tz] = new Intl.DateTimeFormat('fr-FR', { timeZone: tz || 'UTC', ...o }));
+    // Heure du lieu si son fuseau est connu, sinon temps universel (TU)
+    function heure(e, t, tz) {
+        const p = Object.fromEntries(format('h', tz, { hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(instantMs(e, t) + 30e3)).map(x => [x.type, x.value]));
+        return `${+p.hour} h ${p.minute}${tz ? '' : ' TU'}`;
+    }
+    const jour = (e, t, tz) => format('j', tz, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(instantMs(e, t))).replace(/^1 /, '1er ');
+
+    const Calcul = { RAD, ombre, latitude, vue, obscuration, genre, centre, trajet, lieu, pointMax, heure, jour, instantMs, normaliser, etatLune, hauteurLune, contactsLune };
     if (typeof module !== 'undefined') module.exports = Calcul; else window.Calcul = Calcul;
 })();

@@ -1,8 +1,11 @@
-// simulateur.js : affichage et réglages. Les calculs de la carte sont dans calcul.js
+// simulateur.js : cœur de l'animation (dessin, réglages, lecture) et cinq premières vues.
+// Les autres vues s'ajoutent avec Sim.ajouter() : sol.js, lune.js, proches.js, echelle.js.
+// visite.js et defis.js pilotent ces vues.
+// Les calculs sont dans calcul.js.
 (function () {
     'use strict';
     const $ = id => document.getElementById(id);
-    const { RAD, ombre, latitude, vue, obscuration, genre, trajet, lieu, heure, normaliser } = window.Calcul;
+    const { RAD, ombre, latitude, vue, obscuration, genre, trajet, lieu, pointMax, heure, jour, normaliser } = window.Calcul;
     const TAU = Math.PI * 2;
     const COUL = { encre: '#0F0D1D', marine: '#191631', surface: '#221F40', surface2: '#2C2952', ardoise: '#585C89', lavande: '#A6A9D1', creme: '#FAF0C9', soleil: '#FFDE3B', corail: '#F2A39A' };
     const nb = (x, d = 1) => x.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -11,6 +14,7 @@
 
     const scene = $('scene'), ctx = scene.getContext('2d'), ciel = $('ciel'), cc = ciel.getContext('2d');
     let W = 0, H = 0, mode = 'ombre';
+    const mesure = {}, suivis = [];        // ce que montre le dernier dessin, et fonctions à prévenir (défis)
     const NOMS = { totale: 'Éclipse totale', annulaire: 'Éclipse annulaire', partielle: 'Éclipse partielle', aucune: 'Pas d\'éclipse' };
 
     // --- Outils de dessin -------------------------------------------------------------------
@@ -45,7 +49,7 @@
     const camera = () => vues[mode] || (vues[mode] = { z: 1, x: 0, y: 0 });
     const ecran = (X, Y) => { const c = camera(); return [(X - W / 2) * c.z + W / 2 + c.x, (Y - H / 2) * c.z + H / 2 + c.y]; };
     function zoomer(f, X = W / 2, Y = H / 2) {
-        if (mode === 'orbite' || mode === 'relief') return;
+        if (!CONF[mode].zoom) return;
         const c = camera(), z = borne(c.z * f, mode === 'carte' ? 0.3 : 0.6, mode === 'carte' ? 14 : 8), q = z / c.z;
         c.x = (X - W / 2) * (1 - q) + c.x * q; c.y = (Y - H / 2) * (1 - q) + c.y * q; c.z = z;
         redessiner();
@@ -70,6 +74,7 @@
                 if (sol < h) { cc.fillStyle = COUL.marine; cc.fillRect(0, sol, w, h - sol); cc.fillStyle = COUL.lavande; cc.fillRect(0, sol, w, 1); }
             }
         }
+        mesure.type = type;
         $('ciel-type').textContent = couche ? 'Soleil couché' : NOMS[type];
         // Une éclipse presque totale ne doit pas s'afficher « 100 % »
         $('ciel-cache').textContent = couche ? 'Le Soleil est sous l\'horizon.' : `${nb(type === 'totale' ? 100 : Math.min(99.9, Math.floor(cache * 1000) / 10))} % du Soleil caché`;
@@ -148,6 +153,7 @@
 
         dessinerCiel(v);
         const t = compte.totale ? 'totale' : compte.annulaire ? 'annulaire' : compte.partielle ? 'partielle' : 'aucune';
+        mesure.terre = t;
         constat({ totale: 'Totale quelque part sur Terre', annulaire: 'Annulaire quelque part sur Terre', partielle: 'Seulement partielle', aucune: 'L\'ombre manque la Terre' }[t], {
             totale: 'La pointe du cône d\'ombre touche le sol. Dans cette petite zone, la Lune cache tout le Soleil.',
             annulaire: 'La Lune est trop loin : son cône d\'ombre s\'arrête avant le sol et un anneau de Soleil reste visible.',
@@ -157,30 +163,33 @@
     }
 
     // --- 2. Carte ---------------------------------------------------------------------------
-    const CADRES = { 1999: [22, 42, 120], 2023: [-88, 18, 125], 2026: [-12, 56, 100], 2027: [22, 27, 120], 2028: [-38, 22, 125], 2081: [45, 32, 130] };
+    const CADRES = { '1999-08-11': [22, 42, 120], '2023-10-14': [-88, 18, 125], '2026-08-12': [-12, 56, 100], '2027-08-02': [22, 27, 120], '2028-01-26': [-38, 22, 125], '2081-09-03': [45, 32, 130] };
     const TERRE = new Path2D();
     for (const a of window.TERRES) { for (let i = 0; i < a.length; i += 2) i ? TERRE.lineTo(a[i] / 10, a[i + 1] / 10) : TERRE.moveTo(a[i] / 10, a[i + 1] / 10); TERRE.closePath(); }
     const VILLES = window.VILLES, trajets = {}, voile = document.createElement('canvas'), vx = voile.getContext('2d');
-    let ecl = null, tr = null, place = { nom: VILLES[0][0], lat: VILLES[0][1], lon: VILLES[0][2] }, bilan = null, projection = null;
+    let ecl = null, tr = null, place = null, bilan = null, sommet = null, projection = null;
 
     const instant = () => tr.debut + (tr.fin - tr.debut) * val('c-temps') / 1000;
     const placer = t => { $('c-temps').value = Math.round((t - tr.debut) / (tr.fin - tr.debut) * 1000); };
     function choisirEclipse(id, recadrer = true) {
         ecl = window.ECLIPSES.find(e => e.id === id);
-        tr = trajets[id] || (trajets[id] = trajet(ecl));
+        tr = trajets[id] || (trajets[id] = trajet(ecl)); sommet = pointMax(ecl);
+        $('c-eclipse').value = id;
         if (recadrer) vues.carte = null;
         choisirLieu(place);
     }
     function choisirLieu(p) {
         place = p; bilan = lieu(ecl, p.lat, p.lon);
-        placer(bilan ? bilan.max : tr.ligne[tr.ligne.length >> 1][2]);
-        const i = VILLES.findIndex(v => v[0] === p.nom), libre = $('c-lieu').querySelector('[value="-1"]');
-        libre.hidden = libre.disabled = i >= 0; libre.textContent = i >= 0 ? '' : p.nom;
-        $('c-lieu').value = String(i);
+        placer(bilan ? bilan.max : sommet[2]);
+        const i = VILLES.findIndex(v => v[0] === p.nom);
+        document.querySelectorAll('.choix-lieu').forEach(s => {
+            const libre = s.querySelector('[value="-1"]');
+            libre.hidden = libre.disabled = i >= 0; libre.textContent = i >= 0 ? '' : p.nom; s.value = String(i);
+        });
         $('c-max').disabled = !bilan;
     }
     function dessinerCarte() {
-        const [lon0, lat0, large] = CADRES[ecl.id] || [0, 30, 160], kc = Math.cos(borne(lat0, -50, 50) * RAD), s = Math.max(W / (large * kc), H / 150);
+        const m = tr.ligne[tr.ligne.length >> 1] || sommet, [lon0, lat0, large] = CADRES[ecl.id] || [m[0], borne(m[1], -45, 50), 130], kc = Math.cos(borne(lat0, -50, 50) * RAD), s = Math.max(W / (large * kc), H / 150);
         const c = camera(), K = s * c.z;
         const P = (lon, lat) => ecran(W / 2 + (lon - lon0) * kc * s, H / 2 - (lat - lat0) * s);
         const [ox, oy] = P(0, 0), inv = (X, Y) => [(X - ox) / (K * kc), (oy - Y) / K];
@@ -243,14 +252,14 @@
 
         const v = vue(o, latitude(place.lat), place.lon); v.hauteur = Math.asin(borne(v.haut, -1, 1)) / RAD;
         dessinerCiel(v);
-        $('ciel-lieu').textContent = `${place.nom}, ${heure(ecl, t)} TU`;
-        if (!bilan) constat('Rien à voir d\'ici', 'Depuis ce lieu, la Lune ne cache pas le Soleil, ou bien il fait nuit. Choisissez un point plus proche de la bande jaune.');
+        $('ciel-lieu').textContent = `${place.nom}, ${heure(ecl, t, place.tz)}`;
+        if (!bilan) constat('Rien à voir d\'ici', 'Depuis ce lieu, la Lune ne cache pas le Soleil, ou bien il fait nuit. Choisissez un autre lieu, ou placez-vous là où l\'éclipse est la plus forte.');
         else {
             const part = Math.min(99.9, Math.floor(bilan.cache * 1000) / 10), min = Math.floor(Math.round(bilan.duree) / 60), sec = Math.round(bilan.duree) % 60;
             const soleil = bilan.hauteur < 1 ? 'Soleil sur l\'horizon' : `Soleil à ${Math.round(bilan.hauteur)}° de hauteur`;
             const duree = min ? `${min} min ${sec} s` : `${sec} s`;
             constat(`${NOMS[bilan.type]} ${bilan.type === 'totale' ? `pendant ${duree}` : bilan.type === 'annulaire' ? `pendant ${duree}` : `à ${nb(part)} %`}`,
-                `Visible de ${heure(ecl, bilan.debut)} à ${heure(ecl, bilan.fin)} TU, maximum à ${heure(ecl, bilan.max)} TU, ${soleil}.`);
+                `Visible de ${heure(ecl, bilan.debut, place.tz)} à ${heure(ecl, bilan.fin, place.tz)}, maximum à ${heure(ecl, bilan.max, place.tz)}, ${soleil}.`);
         }
     }
 
@@ -293,6 +302,7 @@
 
         const ecartNoeud = Math.asin(Math.abs(Math.sin(aT))), saison = ecartNoeud < DEMI_SAISON;
         const solaire = Math.hypot(dl, beta), lunaire = Math.hypot(180 - Math.abs(dl), beta);
+        mesure.saison = solaire < LIMITE ? 'soleil' : lunaire < 0.96 ? 'lune' : '';
         if (solaire < LIMITE) constat('Éclipse de Soleil', 'Nouvelle Lune près d\'un nœud : l\'ombre de la Lune touche la Terre. Déplacez l\'observateur pour la trouver.');
         else if (lunaire < 0.96) constat('Éclipse de Lune', `Pleine Lune près d'un nœud : la Lune entre ${lunaire < 0.44 ? 'entièrement' : 'en partie'} dans l'ombre de la Terre.`);
         else if (Math.abs(dl) < 7 && !saison) constat('Nouvelle Lune, sans éclipse', `La Lune passe trop ${beta > 0 ? 'haut' : 'bas'} : son ombre manque la Terre.`);
@@ -367,8 +377,9 @@
         for (const [a, l] of grains.slice(0, 60)) halo(ctx, X + Math.cos(a) * R, Y - Math.sin(a) * R, 0, R * borne(0.07 + Math.sqrt(l) * 1.6, 0, 0.75), '255,246,214', 0.9);
         ctx.restore();
 
+        mesure.relief = !total ? 'totalite' : grains.length === 1 && f < 0.05 ? 'diamant' : '';
         if (!total) constat('Totalité', 'Le Soleil est entièrement caché. Sa couronne, un million de fois moins lumineuse, devient visible.');
-        else if (grains.length === 1 && f < 0.05) constat('Anneau de diamant', 'Un dernier point de lumière passe par une vallée profonde, au bord de la couronne.');
+        else if (mesure.relief) constat('Anneau de diamant', 'Un dernier point de lumière passe par une vallée profonde, au bord de la couronne.');
         else if (grains.length > 1 && f < 0.32) constat('Grains de Baily', `La lumière passe entre les montagnes de la Lune : ${grains.length} grains sont visibles.`);
         else constat('Fin croissant', 'L\'éclipse est encore partielle. Le bord du Soleil dépasse derrière la Lune.');
     }
@@ -377,10 +388,11 @@
     const degres = x => `${nb(Math.abs(x))}°${x > 0 ? ' nord' : x < 0 ? ' sud' : ''}`;
     const LECTURES = {
         'o-dist': x => nb(x, 2), 'o-haut': x => (x > 0 ? '+' : '') + nb(x, 2), 'o-lat': degres, 'o-rs': x => nb(x), 'o-rt': x => nb(x), 'o-rl': x => nb(x, 2), 'o-ds': x => nb(x),
-        'c-temps': () => heure(ecl, instant()), 's-terre': x => `Jour ${Math.floor(x)}`, 's-lune': x => `Jour ${nb(x)}`, 's-lat': degres,
+        'c-temps': () => heure(ecl, instant(), place.tz), 's-terre': x => `Jour ${Math.floor(x)}`, 's-lune': x => `Jour ${nb(x)}`, 's-lat': degres,
         'b-lune': x => `${Math.round(x)}°`, 'b-incl': x => `${nb(x)}°`,
         'r-temps': x => Math.abs(x) < 3 ? 'Pendant' : x < 0 ? 'Avant' : 'Après', 'r-relief': x => x < 0.05 ? 'Lisse' : x < 4 ? 'Faible' : x < 8 ? 'Moyen' : 'Fort'
     };
+    const CONF = { ombre: { zoom: 1, ciel: 1 }, carte: { zoom: 1, ciel: 1 }, saisons: { zoom: 1, ciel: 1 }, orbite: {}, relief: { fixe: 1 } };
     const DESSINS = { ombre: dessinerOmbre, carte: dessinerCarte, saisons: dessinerSaisons, orbite: dessinerOrbite, relief: dessinerRelief };
     const AIDES = {
         ombre: 'Faites glisser pour déplacer, molette ou deux doigts pour agrandir.', carte: 'Cliquez sur la carte pour choisir un autre lieu.',
@@ -394,16 +406,19 @@
             document.querySelectorAll('.mode.actif .reglage').forEach(r => { const i = r.querySelector('input'), t = LECTURES[i.id](parseFloat(i.value)); r.querySelector('output').textContent = t; i.setAttribute('aria-valuetext', t); });
             const c = camera(); $('recentrer').hidden = c.z === 1 && !c.x && !c.y;
             DESSINS[mode]();
+            suivis.forEach(f => f());
         });
     }
     function choisirMode(m) {
         arreter(); mode = DESSINS[m] ? m : 'ombre';
         document.querySelectorAll('.onglets button').forEach(b => { const on = b.dataset.mode === mode; b.setAttribute('aria-pressed', String(on)); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-        document.querySelectorAll('.mode').forEach(s => s.classList.toggle('actif', s.dataset.pour === mode));
-        $('ciel-bloc').hidden = mode === 'orbite' || mode === 'relief';
-        $('zoom-plus').hidden = $('zoom-moins').hidden = mode === 'orbite' || mode === 'relief';
+        document.querySelectorAll('.mode').forEach(s => s.classList.toggle('actif', s.dataset.pour.split(' ').includes(mode)));
+        $('ciel-bloc').hidden = !CONF[mode].ciel;
+        document.body.dataset.mode = mode;
+        $('zoom-plus').hidden = $('zoom-moins').hidden = !CONF[mode].zoom;
         $('ciel-lieu').textContent = 'Vu par l\'observateur';
-        $('aide').textContent = AIDES[mode];
+        $('aide').textContent = AIDES[mode]; $('liste').hidden = mode !== 'proches';
+        if (CONF[mode].entree) CONF[mode].entree();
         redessiner();
     }
 
@@ -439,12 +454,23 @@
         for (const id of ['o-rs', 'o-rt', 'o-rl', 'o-ds']) $(id).value = $(id).defaultValue;
         redessiner();
     });
-    $('c-eclipse').innerHTML = window.ECLIPSES.map(e => `<option value="${e.id}">${e.titre}, ${e.l2[0] < 0 ? 'totale' : 'annulaire'}</option>`).join('');
-    $('c-lieu').innerHTML = '<option value="-1" hidden disabled></option>' + VILLES.map((v, i) => [v[0], i]).sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([n, i]) => `<option value="${i}">${n}</option>`).join('');
+    const option = e => `<option value="${e.id}">${e.titre}, ${e.genre}</option>`;
+    const reste = window.ECLIPSES.filter(e => !CADRES[e.id]), decennies = [...new Set(reste.map(e => Math.floor(e.date[0] / 10) * 10))];
+    $('c-eclipse').innerHTML = `<optgroup label="À la une">${window.ECLIPSES.filter(e => CADRES[e.id]).map(option).join('')}</optgroup>` +
+        decennies.map(d => `<optgroup label="Années ${d}">${reste.filter(e => Math.floor(e.date[0] / 10) * 10 === d).map(option).join('')}</optgroup>`).join('');
+    const listeLieux = '<option value="-1" hidden disabled></option>' + VILLES.map((v, i) => [v[0], i]).sort((a, b) => a[0].localeCompare(b[0], 'fr')).map(([n, i]) => `<option value="${i}">${n}</option>`).join('');
     $('c-eclipse').addEventListener('change', e => { arreter(); choisirEclipse(e.target.value); redessiner(); });
-    $('c-lieu').addEventListener('change', e => { arreter(); const v = VILLES[e.target.value]; choisirLieu({ nom: v[0], lat: v[1], lon: v[2] }); redessiner(); });
+    const ville = nom => { const v = VILLES.find(x => x[0] === nom); return { nom: v[0], lat: v[1], lon: v[2], tz: v[3] }; };
+    document.querySelectorAll('.choix-lieu').forEach(s => {
+        s.innerHTML = listeLieux;
+        s.addEventListener('change', () => { arreter(); choisirLieu(ville(VILLES[s.value][0])); redessiner(); });
+    });
+    $('c-sommet').addEventListener('click', () => {
+        arreter(); const [lon, lat] = sommet; choisirLieu({ nom: coord(lat, lon), lat, lon }); redessiner();
+    });
     $('c-max').addEventListener('click', () => { arreter(); if (bilan) placer(bilan.max); redessiner(); });
 
+    const coord = (lat, l) => `${nb(Math.abs(lat))}° ${lat >= 0 ? 'N' : 'S'}, ${nb(Math.abs(l))}° ${l >= 0 ? 'E' : 'O'}`;
     const doigts = new Map(); let bouge = 0;
     const pos = e => { const r = scene.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     scene.addEventListener('pointerdown', e => { if (!doigts.size) bouge = 0; else bouge = 99; doigts.set(e.pointerId, pos(e)); try { scene.setPointerCapture(e.pointerId); } catch (_) { /* pointeur simulé */ } scene.classList.add('saisi'); });
@@ -454,19 +480,18 @@
         if (doigts.size === 2) {
             const b = [...doigts].find(([id]) => id !== e.pointerId)[1];
             zoomer(Math.hypot(p[0] - b[0], p[1] - b[1]) / (Math.hypot(a[0] - b[0], a[1] - b[1]) || 1), (p[0] + b[0]) / 2, (p[1] + b[1]) / 2);
-        } else { bouge += Math.hypot(dx, dy); if (bouge > 4 && mode !== 'relief') { const c = camera(); c.x += dx; c.y += dy; } }
+        } else { bouge += Math.hypot(dx, dy); if (bouge > 4 && !CONF[mode].fixe) { const c = camera(); c.x += dx; c.y += dy; } }
         doigts.set(e.pointerId, p); redessiner();
     });
     const lacher = e => {
         const etait = doigts.delete(e.pointerId); if (!doigts.size) scene.classList.remove('saisi');
         if (etait && e.type === 'pointerup' && bouge <= 4 && mode === 'carte') {
             const [lon, lat] = projection(...pos(e)); if (Math.abs(lat) > 89) return;
-            arreter(); const l = normaliser(lon);
-            choisirLieu({ nom: `${nb(Math.abs(lat))}° ${lat >= 0 ? 'N' : 'S'}, ${nb(Math.abs(l))}° ${l >= 0 ? 'E' : 'O'}`, lat, lon: l }); redessiner();
+            arreter(); const l = normaliser(lon); choisirLieu({ nom: coord(lat, l), lat, lon: l }); redessiner();
         }
     };
     scene.addEventListener('pointerup', lacher); scene.addEventListener('pointercancel', lacher);
-    scene.addEventListener('wheel', e => { if (mode === 'orbite' || mode === 'relief') return; e.preventDefault(); zoomer(Math.exp(-e.deltaY * 0.0015), ...pos(e)); }, { passive: false });
+    scene.addEventListener('wheel', e => { if (!CONF[mode].zoom) return; e.preventDefault(); zoomer(Math.exp(-e.deltaY * 0.0015), ...pos(e)); }, { passive: false });
     $('zoom-plus').addEventListener('click', () => zoomer(1.5)); $('zoom-moins').addEventListener('click', () => zoomer(1 / 1.5));
     $('recentrer').addEventListener('click', () => { vues[mode] = null; redessiner(); });
 
@@ -474,8 +499,16 @@
     plein.addEventListener('click', () => $('simulateur').requestFullscreen());
     new ResizeObserver(redessiner).observe(scene);
     window.addEventListener('hashchange', () => choisirMode(location.hash.slice(1)));
-    if (document.fonts) document.fonts.ready.then(redessiner);
+    if (document.fonts) document.fonts.ready.then(() => redessiner());
 
-    choisirEclipse('2027'); $('c-eclipse').value = '2027';
-    choisirMode(location.hash.slice(1));
+    place = ville('Toulouse');
+    window.Sim = {
+        $, ctx, ciel, cc, COUL, TAU, nb, val, borne, melange, ajuster, disque, halo, texte, trait, forme, etoiles, constat, dessinerCiel, redessiner, arreter, choisirMode, choisirEclipse, choisirLieu, ville, instant, placer,
+        taille: () => [W, H], etat: () => ({ mode, ecl, place, bilan, sommet, mesure }),
+        apresDessin: f => suivis.push(f), recadrer: () => { vues[mode] = null; },
+        ajouter(nom, { dessin, aide = '', lectures = {}, ...conf }) { DESSINS[nom] = dessin; AIDES[nom] = aide; CONF[nom] = conf; Object.assign(LECTURES, lectures); }
+    };
+    choisirEclipse('2027-08-02');
+    // Les autres vues sont enregistrées par les scripts suivants
+    document.addEventListener('DOMContentLoaded', () => choisirMode(location.hash.slice(1)));
 })();

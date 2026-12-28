@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Observer une éclipse sans danger - UPS in Space</title>
+    <meta name="description" content="Les bons gestes pour observer une éclipse de Soleil : lunettes certifiées, moments où les garder, projection, jumelles et photo, enfants.">
+    <meta name="theme-color" content="#191631">
+    <link rel="icon" type="image/png" href="../../assets/ups-in-space.png">
+    <link rel="stylesheet" href="../../vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="../../css/theme.css">
+    <link rel="stylesheet" href="observer.css">
+</head>
+<body>
+    <nav class="barre page" aria-label="Navigation">
+        <a class="retour" href="./">Simulateur d'éclipses</a>
+        <button id="imprimer" class="btn btn-secondaire" type="button">Imprimer</button>
+    </nav>
+
+    <main class="page">
+        <header>
+            <h1>Observer une éclipse sans danger</h1>
+            <p class="chapeau">Regarder le Soleil sans protection peut brûler la rétine en quelques instants, sans douleur, et parfois pour toujours. Avec les bons gestes, tout le monde peut profiter du spectacle.</p>
+        </header>
+
+        <section class="regle">
+            <h2>La règle à retenir</h2>
+            <p>Tant qu'il reste un morceau de Soleil visible, même très fin, on garde ses lunettes d'éclipse. À 99 %, le Soleil est toujours dangereux.</p>
+        </section>
+
+        <section>
+            <h2>Quand porter ses lunettes ?</h2>
+            <div class="phases" id="phases"></div>
+            <p>Pendant une éclipse totale, on ne peut les retirer que <strong>dans la bande de totalité</strong>, quand le dernier point lumineux a disparu. On les remet dès que le premier réapparaît. Ailleurs, l'éclipse reste partielle et les lunettes ne quittent pas les yeux. La <a href="./#carte">carte du simulateur</a> indique ce qui sera visible depuis chaque lieu.</p>
+        </section>
+
+        <section>
+            <h2>Vérifier ses lunettes</h2>
+            <ul class="liste-oui">
+                <li>Elles portent le marquage CE, la norme <strong>ISO 12312-2</strong>, et le nom et l'adresse du fabricant.</li>
+                <li>Elles viennent d'un vendeur de confiance : pharmacie, opticien, magasin d'astronomie, association. Des contrefaçons portent aussi ces mentions.</li>
+                <li>Les filtres ne sont ni rayés, ni percés, ni pliés, ni décollés de la monture.</li>
+                <li>À travers elles, à l'intérieur, on ne voit rien, ou seulement les lampes très puissantes, à peine visibles.</li>
+                <li>En cas de doute, ou si elles sont anciennes et de provenance inconnue, on les jette.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Les gestes, dans l'ordre</h2>
+            <ol class="etapes">
+                <li>Dos au Soleil ou tête baissée, mettre les lunettes. Si vous portez des lunettes de vue, gardez-les dessous.</li>
+                <li>Lever les yeux vers le Soleil, sans bouger ni marcher.</li>
+                <li>Regarder quelques secondes, puis faire une pause. L'éclipse évolue lentement : un coup d'œil toutes les quelques minutes suffit.</li>
+                <li>Détourner la tête du Soleil, et seulement ensuite retirer les lunettes.</li>
+            </ol>
+        </section>
+
+        <section class="deux">
+            <div>
+                <h2>Ce qui ne protège pas</h2>
+                <ul class="liste-non">
+                    <li>Lunettes de soleil, même très foncées ou superposées</li>
+                    <li>Radiographies et négatifs photo</li>
+                    <li>CD, DVD, couvertures de survie</li>
+                    <li>Verre fumé ou coloré</li>
+                    <li>Nuages légers et brume</li>
+                </ul>
+            </div>
+            <div>
+                <h2>Jumelles, télescope, photo</h2>
+                <ul class="liste-non">
+                    <li>Ne jamais regarder dans un instrument sans filtre solaire fixé <strong>à l'avant</strong>, côté Soleil.</li>
+                    <li>Ne jamais y regarder avec ses lunettes d'éclipse : la lumière concentrée traverse le filtre et brûle l'œil.</li>
+                    <li>Ne pas utiliser de filtre vissé sur l'oculaire : il peut éclater sous la chaleur.</li>
+                    <li>Pour photographier, mettre un filtre solaire devant l'objectif et ne pas viser à l'œil.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section>
+            <h2>Sans lunettes : regarder l'image du Soleil</h2>
+            <p>Un petit trou projette une image du Soleil. On se place <strong>dos au Soleil</strong> et on regarde l'ombre, jamais à travers le trou.</p>
+            <div class="projections">
+                <figure><svg viewBox="0 0 200 130" aria-hidden="true"><rect x="22" y="16" width="72" height="50" rx="4" fill="#FAF0C9"/><circle cx="58" cy="41" r="3" fill="#191631"/><rect x="106" y="70" width="72" height="50" rx="4" fill="#A6A9D1"/><path d="M58 41L142 95" stroke="#FFDE3B" stroke-width="1.5" stroke-dasharray="4 4"/><circle cx="142" cy="95" r="9" fill="#FFFDF2"/><circle cx="146" cy="92" r="8.5" fill="#A6A9D1"/></svg><figcaption><strong>Deux cartons</strong>Un trou d'épingle dans le premier, l'image se forme sur le second.</figcaption></figure>
+                <figure><svg viewBox="0 0 200 130" aria-hidden="true"><path d="M50 24h100c0 34-20 50-50 50S50 58 50 24z" fill="#FAF0C9"/><path d="M150 28h34" stroke="#FAF0C9" stroke-width="7" stroke-linecap="round"/><g fill="#191631"><circle cx="78" cy="38" r="3"/><circle cx="100" cy="38" r="3"/><circle cx="122" cy="38" r="3"/><circle cx="89" cy="54" r="3"/><circle cx="111" cy="54" r="3"/></g><path d="M10 86h180v40H10z" fill="#585C89"/><g id="croissants"><g transform="translate(72 98)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g><g transform="translate(100 98)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g><g transform="translate(128 98)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g><g transform="translate(86 115)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g><g transform="translate(114 115)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g></g></svg><figcaption><strong>Une passoire</strong>Chaque trou dessine un petit croissant sur le sol.</figcaption></figure>
+                <figure><svg viewBox="0 0 200 130" aria-hidden="true"><path d="M94 60h12v36H94z" fill="#A6A9D1"/><g fill="#A6A9D1"><circle cx="100" cy="36" r="28"/><circle cx="72" cy="48" r="20"/><circle cx="128" cy="48" r="20"/></g><path d="M10 92h180v34H10z" fill="#585C89"/><g><g transform="translate(58 104)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g><g transform="translate(84 114)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g><g transform="translate(118 103)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g><g transform="translate(144 115)"><circle r="6" fill="#FFFDF2"/><circle cx="2.5" cy="-2" r="5.6" fill="#585C89"/></g></g></svg><figcaption><strong>Un arbre</strong>Les trous du feuillage font la même chose, sans rien préparer.</figcaption></figure>
+            </div>
+        </section>
+
+        <section class="deux">
+            <div>
+                <h2>Avec des enfants</h2>
+                <ul class="liste-oui">
+                    <li>Un adulte surveille chaque enfant pendant toute l'observation.</li>
+                    <li>On s'entraîne avant : mettre, regarder, se détourner, retirer.</li>
+                    <li>On vérifie que les lunettes tiennent bien et ne glissent pas.</li>
+                    <li>Pour les plus petits, on préfère la passoire ou les cartons.</li>
+                </ul>
+            </div>
+            <div>
+                <h2>Pour un groupe</h2>
+                <ul class="liste-oui">
+                    <li>Contrôler chaque paire avant de la distribuer.</li>
+                    <li>Annoncer à voix haute le moment de retirer et de remettre les lunettes, s'il y a totalité.</li>
+                    <li>Ne jamais laisser un instrument sans surveillance.</li>
+                    <li>Prévoir de l'eau, un chapeau, de la crème solaire et de l'ombre.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="alerte">
+            <h2>En cas de problème</h2>
+            <p>Une brûlure de la rétine ne fait souvent pas mal. Les signes peuvent apparaître dans les heures qui suivent, parfois le lendemain ou plus tard : tache sombre ou floue au centre, vision trouble, lignes déformées, baisse de la vue.</p>
+            <p><strong>Consultez rapidement un ophtalmologiste, ou appelez le 15</strong> si la baisse de vision est importante.</p>
+        </section>
+
+        <section>
+            <h2>Et les éclipses de Lune ?</h2>
+            <p>Aucun danger : on regarde la pleine Lune, à l'œil nu, aux jumelles ou au télescope, sans aucun filtre et aussi longtemps qu'on veut.</p>
+        </section>
+
+        <section class="sources">
+            <h2>Sources</h2>
+            <ul>
+                <li><a href="https://eclipse.aas.org/eye-safety/safe-viewing">American Astronomical Society, observer en sécurité</a> (en anglais)</li>
+                <li><a href="https://www.iso.org/fr/standard/59289.html">Norme ISO 12312-2</a></li>
+                <li><a href="https://www.info.gouv.fr/actualite/faq-sur-l-eclipse-solaire-2026">Gouvernement français, questions fréquentes</a></li>
+                <li><a href="https://eyewiki.aao.org/Solar_Retinopathy">American Academy of Ophthalmology, rétinopathie solaire</a> (en anglais)</li>
+            </ul>
+            <p>Cette page donne des conseils généraux et ne remplace pas un avis médical.</p>
+        </section>
+    </main>
+    <script src="observer.js"></script>
+</body>
+</html>

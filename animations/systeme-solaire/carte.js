@@ -5,7 +5,7 @@
         plan: ['GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'image/png', 18],            // au-delà, le plan affiche les numéros de parcelles
         photo: ['ORTHOIMAGERY.ORTHOPHOTOS', 'image/jpeg', 19]
     };
-    const borne = (x, a, b) => Math.max(a, Math.min(b, x)), ZMIN = 5, ZMAX = 20;
+    const borne = (x, a, b) => Math.max(a, Math.min(b, x)), ZMIN = 3, ZMAX = 20;
     const doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     // fond : canvas des tuiles ; dessus : canvas des dessins ; dessiner(ctx, W, H) est appelé après chaque mouvement

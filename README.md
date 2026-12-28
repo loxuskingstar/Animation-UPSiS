@@ -1,0 +1,61 @@
+# Animations UPS in Space
+
+Le catalogue des animations, jeux et prestations de médiation scientifique d'UPS in Space.
+Site statique : rien à installer ni à compiler, il suffit d'ouvrir `index.html`.
+
+## Ajouter une entrée au catalogue
+
+Tout se passe dans [`contenu/catalogue.js`](contenu/catalogue.js). Copier un bloc `{ ... }`, changer les textes, enregistrer.
+Quatre champs suffisent :
+
+```js
+{
+    id: 'mon-animation',
+    type: 'animation',            // 'jeu', 'animation' ou 'prestation'
+    titre: 'Mon animation',
+    resume: 'Une ou deux phrases de présentation.',
+    lien: 'https://exemple.fr'    // facultatif
+},
+```
+
+Tous les champs facultatifs (durée, public, déroulé, matériel, image…) sont expliqués en haut du fichier.
+
+| Cas | Champ `lien` |
+|---|---|
+| Animation hébergée ailleurs | `'https://...'` |
+| Animation codée dans ce site | `'animations/mon-animation/'` |
+| Prestation sans page web | pas de `lien` : le bouton devient « Nous contacter » |
+
+Vérifier ensuite : `node outils/verifier.js` (champs oubliés, fichiers introuvables, erreurs de syntaxe).
+
+## Coder une animation dans ce site
+
+1. Copier le dossier `animations/modele` et le renommer, par exemple `animations/phases-de-la-lune`.
+2. Écrire l'animation dans `index.html`, `style.css` et `script.js`. Les couleurs, boutons et étoiles de la charte viennent de `css/theme.css`.
+3. L'ajouter au catalogue avec `lien: 'animations/phases-de-la-lune/'`.
+
+## Préparer sans publier
+
+Avec `statut: 'brouillon'`, une entrée n'apparaît que sur `index.html?brouillons=1`. Deux exemples y sont déjà.
+Elle est cachée, pas secrète : le fichier reste public. Avec `statut: 'bientot'`, elle est annoncée « Bientôt disponible ».
+
+## Régler le site
+
+[`contenu/site.js`](contenu/site.js) : phrase d'accueil, contact, liens du bas de page et catégories.
+**Le contact est vide pour l'instant** : les boutons « Nous contacter » apparaîtront une fois l'adresse remplie.
+
+## Mettre en ligne (GitHub Pages)
+
+Dans le dépôt : *Settings › Pages › Deploy from a branch*, branche `main`, dossier `/ (root)`.
+
+## Fichiers
+
+| Chemin | Rôle |
+|---|---|
+| `contenu/` | Les textes : à modifier au quotidien |
+| `animations/` | Les animations codées dans ce site |
+| `assets/vignettes/` | Les images des cartes |
+| `index.html`, `fiche.html`, `css/`, `js/` | Le fonctionnement du site |
+
+La charte graphique vient de [Questions pour un Astronome](https://github.com/UPS-in-Space/Question-pour-un-astronome).
+Polices Chau Philomene One et Josefin Sans : SIL Open Font License 1.1.

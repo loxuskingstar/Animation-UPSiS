@@ -1,0 +1,73 @@
+/* css/theme.css : charte UPS in Space (reprise de Questions pour un Astronome).
+   Partagée par le catalogue et par les animations codées dans animations/. */
+:root {
+    --white: #FFFFFF;
+    --navy: #191631;
+    --slate: #585C89;
+    --ink: #0F0D1D;
+    --cream: #FAF0C9;
+    --sun: #FFDE3B;
+    --surface: #221F40;
+    --surface-2: #2C2952;
+    --texte: #D8D7E8;
+    --muted: #A3A2C4;
+    --line: rgba(250, 240, 201, 0.14);
+    --line-fort: rgba(250, 240, 201, 0.32);
+
+    --radius: 16px;
+    --radius-lg: 28px;
+    --pill: 999px;
+    --font-title: 'Chau Philomene One', 'Arial Narrow', sans-serif;
+    --font-body: 'Josefin Sans', 'Segoe UI', sans-serif;
+    --sparkle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.2 16.8 11.1 24 12C16.8 12.9 12.9 16.8 12 24C11.1 16.8 7.2 12.9 0 12C7.2 11.1 11.1 7.2 12 0Z'/%3E%3C/svg%3E");
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--navy); color-scheme: dark; }
+body {
+    margin: 0; min-height: 100vh; min-height: 100dvh;
+    background: var(--navy); color: var(--white);
+    font: 400 1.0625rem/1.5 var(--font-body);
+    -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { margin: 0; font-family: var(--font-title); font-weight: 400; line-height: 1.08; color: var(--cream); text-wrap: balance; }
+p { margin: 0; }
+a { color: var(--sun); text-underline-offset: 3px; }
+img, svg { display: block; max-width: 100%; }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.55em;
+    min-height: 48px; padding: 0.95em 1.6em 0.7em; border: 0; border-radius: var(--pill);
+    font: 700 1rem/1.1 var(--font-body); letter-spacing: 0.02em; text-decoration: none; text-align: center;
+    cursor: pointer; touch-action: manipulation;
+    transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn-principal { background: var(--cream); color: var(--navy); }
+.btn-secondaire { background: var(--surface-2); color: var(--cream); box-shadow: inset 0 0 0 1.5px var(--line); }
+@media (hover: hover) {
+    .btn-principal:hover { background: var(--white); }
+    .btn-secondaire:hover { background: #36325F; }
+}
+.btn svg { width: 1em; height: 1em; flex: none; margin-top: -0.25em; }
+
+.etoile {
+    position: absolute; width: var(--s, 20px); height: var(--s, 20px); background: var(--cream); pointer-events: none;
+    -webkit-mask: var(--sparkle) center / contain no-repeat; mask: var(--sparkle) center / contain no-repeat;
+}
+.scintille { animation: scintille 5s ease-in-out infinite; }
+.scintille.d2 { animation-delay: -2.5s; }
+@keyframes scintille { 50% { opacity: 0.4; transform: scale(0.78); } }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Barre du haut (fiches et animations) */
+.barre { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
+.retour { display: inline-flex; align-items: center; gap: 0.6em; min-height: 44px; color: var(--cream); font-weight: 700; text-decoration: none; }
+.retour::before { content: ''; width: 0.55em; height: 0.55em; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); margin-top: -0.2em; }
+.retour:hover { color: var(--sun); }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

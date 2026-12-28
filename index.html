@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Animations, jeux et prestations - UPS in Space</title>
+    <meta name="description" content="Le catalogue des animations de médiation scientifique d'UPS in Space : jeux, animations et prestations autour de l'espace.">
+    <meta name="theme-color" content="#191631">
+    <meta property="og:title" content="Animations, jeux et prestations - UPS in Space">
+    <meta property="og:description" content="Le catalogue des animations de médiation scientifique d'UPS in Space.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/png" href="assets/ups-in-space.png">
+    <link rel="stylesheet" href="vendor/fonts/fonts.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+    <a class="evitement" href="#catalogue">Aller au catalogue</a>
+
+    <header class="entete large">
+        <div class="entete-texte">
+            <h1>Animations, jeux et prestations <span>autour de l'espace</span></h1>
+            <p id="accroche"></p>
+        </div>
+        <img class="entete-logo" src="assets/ups-in-space.png" alt="UPS in Space" width="168" height="168">
+        <i class="etoile scintille" style="--s:26px; right:27%; top:16%"></i>
+        <i class="etoile" style="--s:11px; right:23%; top:44%"></i>
+        <i class="etoile scintille d2" style="--s:16px; right:32%; bottom:14%"></i>
+    </header>
+
+    <main id="catalogue" class="large" tabindex="-1">
+        <h2 class="sr">Le catalogue</h2>
+        <form id="filtres" class="filtres" role="search" hidden>
+            <div id="filtre-types" class="segments" role="group" aria-label="Catégorie"></div>
+            <label id="bloc-public" class="choix"><span class="sr">Public</span><select id="filtre-public"></select></label>
+            <label class="recherche"><span class="sr">Rechercher</span><input id="filtre-texte" type="search" placeholder="Rechercher" autocomplete="off"></label>
+        </form>
+        <p id="resultat" class="sr" role="status"></p>
+        <ul id="grille" class="grille"></ul>
+        <div id="vide" class="message" hidden>
+            <h3>Aucun résultat</h3>
+            <p>Aucune entrée du catalogue ne correspond à ces filtres.</p>
+            <button id="effacer" class="btn btn-secondaire" type="button">Effacer les filtres</button>
+        </div>
+        <noscript><p class="message">Le catalogue a besoin de JavaScript. Vous pouvez aussi ouvrir directement
+            <a href="https://ups-in-space.github.io/Question-pour-un-astronome/">Questions pour un Astronome</a>.</p></noscript>
+    </main>
+
+    <footer id="pied" class="pied"></footer>
+
+    <script src="contenu/site.js"></script>
+    <script src="contenu/catalogue.js"></script>
+    <script src="js/commun.js"></script>
+    <script src="js/accueil.js"></script>
+</body>
+</html>

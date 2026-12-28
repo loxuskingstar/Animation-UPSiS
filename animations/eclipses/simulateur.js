@@ -503,7 +503,7 @@
 
     place = ville('Toulouse');
     window.Sim = {
-        $, ctx, ciel, cc, COUL, TAU, nb, val, borne, melange, ajuster, disque, halo, texte, trait, forme, etoiles, constat, dessinerCiel, redessiner, arreter, choisirMode, choisirEclipse, choisirLieu, ville, instant, placer,
+        $, scene, ctx, ciel, cc, COUL, TAU, nb, val, borne, melange, ajuster, disque, halo, texte, trait, forme, etoiles, constat, dessinerCiel, redessiner, arreter, choisirMode, choisirEclipse, choisirLieu, ville, instant, placer,
         taille: () => [W, H], etat: () => ({ mode, ecl, place, bilan, sommet, mesure }),
         apresDessin: f => suivis.push(f), recadrer: () => { vues[mode] = null; },
         ajouter(nom, { dessin, aide = '', lectures = {}, ...conf }) { DESSINS[nom] = dessin; AIDES[nom] = aide; CONF[nom] = conf; Object.assign(LECTURES, lectures); }

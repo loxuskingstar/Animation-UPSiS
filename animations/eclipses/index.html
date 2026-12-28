@@ -74,7 +74,7 @@
             </section>
 
             <section id="ciel-bloc" class="ciel" aria-label="Vue depuis la Terre">
-                <canvas id="ciel" role="img" aria-label="Le Soleil et la Lune vus par l'observateur"></canvas>
+                <canvas id="ciel" role="img" aria-label="Aperçu du ciel"></canvas>
                 <div>
                     <h2 id="ciel-lieu">Vu par l'observateur</h2>
                     <p id="ciel-type" class="ciel-type"></p>
@@ -194,13 +194,45 @@
             <!-- Éclipse de Lune -->
             <section class="mode" data-pour="lune">
                 <label class="champ">Éclipse <select id="l-eclipse"></select></label>
-                <label class="champ">Lieu d'observation <select class="choix-lieu"></select></label>
-                <div class="reglage"><label for="l-temps">Heure</label><output></output><input type="range" id="l-temps" min="0" max="1000" value="500" step="1"></div>
-                <div class="boutons">
-                    <button type="button" class="btn btn-principal lecture" data-cible="l-temps" data-duree="24">Lecture</button>
-                    <button type="button" class="btn btn-secondaire" id="l-max">Aller au maximum</button>
+                <div class="situations" id="l-situations" data-l="libre" role="group" aria-label="Situations toutes prêtes">
+                    <button type="button" class="btn btn-secondaire" data-s="totale">Totale</button>
+                    <button type="button" class="btn btn-secondaire" data-s="partielle">Partielle</button>
+                    <button type="button" class="btn btn-secondaire" data-s="penombre">Pénombre</button>
+                    <button type="button" class="btn btn-secondaire" data-s="aucune">Sans éclipse</button>
                 </div>
-                <p class="note">Une éclipse de Lune s'observe à l'œil nu, sans aucun danger. La teinte réelle varie selon les poussières présentes dans l'atmosphère.</p>
+                <label class="champ" data-l="reel">Lieu d'observation <select class="choix-lieu"></select></label>
+                <div class="reglage" data-l="reel"><label for="l-temps">Heure</label><output></output><input type="range" id="l-temps" min="0" max="1000" value="500" step="1"></div>
+                <div class="reglage" data-l="libre"><label for="l-passage">Passage de la Lune</label><output></output><input type="range" id="l-passage" min="-3.5" max="3.5" value="0" step="0.01"></div>
+                <div class="reglage" data-l="libre"><label for="l-haut">Hauteur de la Lune</label><output></output><input type="range" id="l-haut" min="-1.6" max="1.6" value="0" step="0.01"></div>
+                <div class="reglage" data-l="libre"><label for="l-dist">Distance de la Lune</label><output></output><input type="range" id="l-dist" min="356.4" max="406.7" value="384.4" step="0.1"></div>
+                <div class="boutons">
+                    <button type="button" class="btn btn-principal lecture" id="l-lecture" data-cible="l-passage" data-duree="24">Lecture</button>
+                    <button type="button" class="btn btn-secondaire" id="l-max">Aller au maximum</button>
+                    <button type="button" class="btn btn-secondaire" id="l-liberer" data-l="reel">Modifier cette éclipse</button>
+                </div>
+                <label class="champ">Point de vue
+                    <select id="l-vue">
+                        <option value="double">Depuis la Terre et l'espace</option>
+                        <option value="terre">Depuis la Terre</option>
+                        <option value="espace">Depuis l'espace</option>
+                        <option value="lune">Depuis la Lune</option>
+                    </select>
+                </label>
+                <label class="champ">Atmosphère de la Terre
+                    <select id="l-air">
+                        <option value="claire">Très propre</option>
+                        <option value="moyenne" selected>Habituelle</option>
+                        <option value="chargee">Chargée de poussières volcaniques</option>
+                        <option value="aucune">Et si elle n'existait pas ?</option>
+                    </select>
+                </label>
+                <label class="case"><input type="checkbox" id="l-ombre" checked> Montrer l'ombre de la Terre</label>
+                <dl class="mesures">
+                    <div><dt>Lune dans l'ombre</dt><dd id="l-part"></dd></div>
+                    <div><dt>Durée de la totalité</dt><dd id="l-duree"></dd></div>
+                    <div data-l="reel"><dt id="l-lieu"></dt><dd id="l-hauteur"></dd></div>
+                </dl>
+                <p class="note">Une éclipse de Lune s'observe à l'œil nu, sans aucun danger. Depuis l'espace, les tailles sont exactes mais les distances sont très raccourcies.</p>
             </section>
 
             <p class="securite">Une éclipse de Soleil s'observe avec des lunettes certifiées. <a href="observer.html">Voir les bons gestes</a></p>

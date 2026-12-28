@@ -93,6 +93,7 @@ window.CATALOGUE = [
             'Relever les défis : dix énigmes à résoudre en manipulant le simulateur, avec indices et solutions.',
             'Cônes d\'ombre : éloigner la Lune jusqu\'à transformer une éclipse totale en éclipse annulaire.',
             'Au sol : vivre l\'éclipse de 2027 depuis Louxor.',
+            'Éclipse de Lune : attraper la Lune, la faire entrer dans l\'ombre, puis enlever l\'atmosphère de la Terre.',
             'Près de chez moi : trouver sa prochaine éclipse.'
         ],
         liens: [
